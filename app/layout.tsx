@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Fraunces, Hanken_Grotesk } from "next/font/google";
+import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
 import { NavProgress } from "@/components/motion/NavProgress";
 
-const sans = Hanken_Grotesk({ variable: "--font-hanken", subsets: ["latin"] });
-const serif = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["opsz"] });
+const sans = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
+const serif = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], axes: ["opsz", "wdth"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

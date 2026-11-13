@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/layout/PageHeader";
 import { Suspense } from "react";
 import { Reveal } from "@/components/motion/Reveal";
 import { Container } from "@/components/ui/Container";
@@ -53,7 +54,7 @@ async function Filters() {
   return (
     <>
       <label className="sr-only" htmlFor="kategori">Kategori</label>
-      <select id="kategori" name="kategori" className="rounded-lg border border-line bg-white px-4 py-3 text-sm">
+      <select id="kategori" name="kategori" className="rounded-2xl border border-line bg-white px-4 py-3 text-[0.95rem] focus:border-sage focus:outline-none focus:ring-4 focus:ring-sage/20">
         <option value="">Semua kategori</option>
         {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
       </select>
@@ -63,14 +64,15 @@ async function Filters() {
 
 export default function Katalog({ searchParams }: { searchParams: SP }) {
   return (
-    <Container className="py-12">
-      <h1 className="text-5xl">Katalog</h1>
-      <form role="search" className="mt-8 grid gap-3 sm:grid-cols-[1fr_200px_200px_auto]">
+    <>
+    <PageHeader title="Katalog" description="Cari berdasarkan nama, saring per kelompok, lalu tanya ketersediaan lewat WhatsApp." leaf="red" seed={6} />
+    <Container className="relative z-10 -mt-10 sm:-mt-12">
+      <form role="search" className="grid gap-2 rounded-[2rem] bg-white p-2 shadow-[0_24px_60px_-30px_rgb(14_42_32/.5)] ring-1 ring-deep-forest/5 sm:grid-cols-[1fr_200px_200px_auto]">
         <label className="sr-only" htmlFor="q">Cari produk</label>
-        <input id="q" name="q" type="search" placeholder="Cari nama produk" className="rounded-lg border border-line bg-white px-4 py-3 text-sm" />
+        <input id="q" name="q" type="search" placeholder="Cari nama produk" className="rounded-2xl border border-line bg-white px-4 py-3 text-[0.95rem] focus:border-sage focus:outline-none focus:ring-4 focus:ring-sage/20" />
         <Filters />
         <label className="sr-only" htmlFor="urut">Urutkan</label>
-        <select id="urut" name="urut" className="rounded-lg border border-line bg-white px-4 py-3 text-sm">
+        <select id="urut" name="urut" className="rounded-2xl border border-line bg-white px-4 py-3 text-[0.95rem] focus:border-sage focus:outline-none focus:ring-4 focus:ring-sage/20">
           <option value="terbaru">Terbaru</option>
           <option value="nama">Nama A–Z</option>
           <option value="harga-asc">Harga terendah</option>
@@ -84,5 +86,6 @@ export default function Katalog({ searchParams }: { searchParams: SP }) {
         </Suspense>
       </div>
     </Container>
+    </>
   );
 }

@@ -28,7 +28,7 @@ export function ConfirmDialog({ open, title, description, confirmLabel = "Hapus"
       <p className="mt-2 text-sm text-muted">{description}</p>
       <div className="mt-6 flex justify-end gap-3">
         <Button variant="secondary" onClick={onCancel}>Batal</Button>
-        <Button onClick={onConfirm} className="bg-error hover:bg-error/90">{confirmLabel}</Button>
+        <Button onClick={onConfirm} variant="danger">{confirmLabel}</Button>
       </div>
     </dialog>
   );

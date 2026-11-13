@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 const control =
-  "w-full rounded-lg border border-line bg-white px-4 py-3 text-sm text-charcoal placeholder:text-muted/70 disabled:opacity-50 aria-[invalid=true]:border-error";
+  "w-full rounded-2xl border border-line bg-white px-4 py-3 text-[0.95rem] text-charcoal transition-[border-color,box-shadow] placeholder:text-muted/70 focus:border-sage focus:outline-none focus:ring-4 focus:ring-sage/20 disabled:opacity-50 aria-[invalid=true]:border-error";
 
 type FieldProps = { label: string; error?: string; hint?: string };
 

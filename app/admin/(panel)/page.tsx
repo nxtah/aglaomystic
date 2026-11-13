@@ -1,6 +1,6 @@
 import { and, count, eq, gte, sql } from "drizzle-orm";
 import Link from "next/link";
-import { Card } from "@/components/ui/Card";
+import { AglaoLeaf } from "@/components/botanic/AglaoLeaf";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { analyticsEvents, expenses, incomeEntries, inquiries, products } from "@/lib/db/schema";
@@ -45,13 +45,18 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       <h1 className="text-4xl">Dashboard</h1>
       <nav aria-label="Rentang tanggal" className="mt-3 flex gap-2 text-sm">
         {RANGES.map((r) => (
-          <Link key={r} href={`/admin?hari=${r}`} aria-current={r === hari ? "true" : undefined} className={`rounded-full px-3 py-1 ${r === hari ? "bg-forest text-ivory" : "border border-line"}`}>{r} hari</Link>
+          <Link key={r} href={`/admin?hari=${r}`} aria-current={r === hari ? "true" : undefined} className={`inline-flex min-h-10 items-center rounded-full px-4 ${r === hari ? "bg-deep-forest text-ivory" : "bg-white ring-1 ring-deep-forest/10 hover:bg-soft-sage"}`}>{r} hari</Link>
         ))}
       </nav>
       <p className="mt-2 text-xs text-muted">Sejak {since.toLocaleDateString("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" })}. Inquiry bukan penjualan.</p>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {cards.map(([label, n, note]) => (
-          <li key={label}><Card><p className="text-sm text-muted">{label}</p><p className="mt-2 font-serif text-4xl">{n}</p><p className="mt-1 text-xs text-muted">{note}</p></Card></li>
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {cards.map(([label, n, note], i) => (
+          <li key={label} className={`relative overflow-hidden rounded-[1.75rem] p-6 ${i === 0 ? "grain bg-deep-forest text-ivory" : "bg-white/80 ring-1 ring-deep-forest/[0.07]"}`}>
+            {i === 0 && <AglaoLeaf aria-hidden variant="red" seed={12} className="pointer-events-none absolute -bottom-12 -right-6 h-40 w-auto rotate-[-20deg] opacity-90" />}
+            <p className={`relative text-sm ${i === 0 ? "text-ivory/70" : "text-muted"}`}>{label}</p>
+            <p className={`relative mt-3 font-display text-5xl font-semibold tracking-[-0.04em] ${i === 0 ? "text-ivory" : "text-deep-forest"}`}>{n}</p>
+            <p className={`relative mt-2 text-xs ${i === 0 ? "text-ivory/60" : "text-muted"}`}>{note}</p>
+          </li>
         ))}
       </ul>
     </>

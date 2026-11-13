@@ -24,12 +24,12 @@ type SP = Promise<{ kategori?: string }>;
 export default function Edukasi({ searchParams }: { searchParams: SP }) {
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-deep-forest text-ivory">
+      <section className="grain relative isolate overflow-hidden rounded-b-[2.5rem] bg-deep-forest text-ivory sm:rounded-b-[4rem]">
         <Image src={hero} alt="" fill priority placeholder="blur" sizes="100vw" quality={70} className="intro-image -z-10 object-cover object-[85%_60%] lg:object-[100%_55%]" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-deep-forest/90 via-deep-forest/70 to-deep-forest/20" />
-        <Container className="intro py-20 sm:py-28">
-          <p style={{ "--i": 0 } as React.CSSProperties} className="font-serif text-lg italic text-ivory/85">The Art of Rare Aglaonema</p>
-          <h1 style={{ "--i": 1 } as React.CSSProperties} className="mt-3 max-w-[16ch] text-5xl text-ivory sm:text-6xl">Edukasi Aglaonema</h1>
+        <Container className="intro pb-20 pt-36 sm:pb-28 sm:pt-44">
+          <p style={{ "--i": 0 } as React.CSSProperties} className="inline-flex items-center gap-2 rounded-full bg-ivory/10 px-4 py-2 text-sm text-ivory/85 ring-1 ring-ivory/15"><span aria-hidden className="size-2 rounded-full bg-blush" />The Art of Rare Aglaonema</p>
+          <h1 style={{ "--i": 1 } as React.CSSProperties} className="display-xl mt-4 max-w-[12ch] text-6xl text-ivory sm:text-8xl">Edukasi Aglaonema</h1>
           <p style={{ "--i": 2 } as React.CSSProperties} className="mt-5 max-w-[46ch] leading-relaxed text-ivory/85">Filosofi, panduan perawatan, dan tips menjaga Aglaonema tetap sehat.</p>
         </Container>
       </section>
@@ -76,7 +76,7 @@ async function Hub({ searchParams }: { searchParams: SP }) {
       {sections.map((a) => (a.layout === "values" ? <ValuesSection key={a.slug} a={a} /> : a.layout === "steps" ? <StepsSection key={a.slug} a={a} /> : <StandardSection key={a.slug} a={a} />))}
       {more.length > 0 && (
         <Container className="py-16">
-          <h2 className="text-4xl">Artikel lainnya</h2>
+          <h2 data-lines className="text-5xl">Artikel lainnya</h2>
           <div className="mt-6"><ArticleList items={more} /></div>
         </Container>
       )}
@@ -92,9 +92,9 @@ const ReadLink = ({ a, label = "Baca selengkapnya" }: { a: Article; label?: stri
 
 function Featured({ a }: { a: Article }) {
   return (
-    <section aria-labelledby="featured-title" className="py-16 sm:py-24">
+    <section aria-labelledby="featured-title" className="py-20 sm:py-28">
       <Container className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
-        <Reveal className="relative aspect-[4/5] overflow-hidden rounded-sm bg-soft-sage sm:aspect-[4/3] lg:aspect-[4/5]">
+        <Reveal className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-soft-sage sm:aspect-[4/3] lg:aspect-[4/5]">
           <Image src={a.coverImageUrl ?? hero} alt="" fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover object-[12%_40%]" />
         </Reveal>
         <Reveal index={1}>
@@ -121,7 +121,7 @@ function StepsSection({ a }: { a: Article }) {
         <ol className="grid gap-x-8 sm:grid-cols-2">
           {steps.map((t, i) => (
             <Reveal as="li" key={i} index={i} className="flex items-baseline gap-4 border-b border-line py-4">
-              <span aria-hidden className="w-8 shrink-0 font-serif text-2xl text-sage">{i + 1}</span>
+              <span aria-hidden className="w-10 shrink-0 font-display text-3xl font-semibold text-blush">{i + 1}</span>
               <span className="text-lg">{t}</span>
             </Reveal>
           ))}
@@ -165,7 +165,7 @@ function ArticleList({ items }: { items: Article[] }) {
       {items.map((a) => (
         <li key={a.slug}>
           <Link href={`/artikel/${a.slug}`} className="group grid gap-2 py-6 md:grid-cols-[1fr_2fr] md:gap-10">
-            <span className="font-serif text-2xl text-forest group-hover:underline group-hover:underline-offset-4">{a.title}</span>
+            <span className="font-display text-2xl font-semibold text-deep-forest group-hover:underline group-hover:underline-offset-4">{a.title}</span>
             <span className="text-muted">{summary(a)}</span>
           </Link>
         </li>
@@ -176,10 +176,10 @@ function ArticleList({ items }: { items: Article[] }) {
 
 function CatalogCta() {
   return (
-    <section className="bg-deep-forest text-ivory">
-      <Container className="flex flex-col items-start justify-between gap-6 py-14 md:flex-row md:items-center">
-        <p className="max-w-xl font-serif text-3xl text-ivory sm:text-4xl">Yuk, mulai koleksi dan rawat tanamanmu hari ini!</p>
-        <Button href="/katalog" className="bg-ivory text-deep-forest hover:bg-soft-sage">Lihat katalog Aglaomystic</Button>
+    <section className="grain mx-4 overflow-hidden rounded-[2.5rem] bg-deep-forest text-ivory sm:mx-6">
+      <Container className="flex flex-col items-start justify-between gap-6 py-16 md:flex-row md:items-center">
+        <p className="max-w-xl font-display text-4xl font-semibold tracking-[-0.03em] text-ivory sm:text-5xl">Yuk, mulai koleksi dan rawat tanamanmu hari ini!</p>
+        <Button href="/katalog" variant="light">Lihat katalog Aglaomystic</Button>
       </Container>
     </section>
   );

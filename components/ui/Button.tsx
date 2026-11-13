@@ -1,13 +1,17 @@
 import Link from "next/link";
 
-type Variant = "primary" | "secondary" | "ghost";
+type Variant = "primary" | "secondary" | "ghost" | "light" | "blush" | "danger";
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50";
+  "group/btn inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-[background-color,color,transform,box-shadow] duration-300 ease-(--ease-leaf) active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
 const variants: Record<Variant, string> = {
-  primary: "bg-forest text-ivory hover:bg-deep-forest",
-  secondary: "border border-forest text-forest hover:bg-soft-sage",
-  ghost: "text-forest hover:bg-soft-sage",
+  primary: "bg-deep-forest text-ivory shadow-[0_8px_24px_-12px_rgb(14_42_32/.6)] hover:bg-forest",
+  secondary: "bg-transparent text-deep-forest ring-1 ring-inset ring-deep-forest/25 hover:bg-soft-sage",
+  ghost: "text-deep-forest hover:bg-soft-sage",
+  // untuk bidang gelap
+  light: "bg-ivory text-deep-forest hover:bg-soft-sage",
+  blush: "bg-blush text-deep-forest hover:bg-blush-soft",
+  danger: "bg-error text-ivory hover:bg-error/90",
 };
 
 type Props = {
