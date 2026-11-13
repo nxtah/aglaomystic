@@ -1,0 +1,19 @@
+# Postgres lokal untuk development. Jangan dipakai untuk production.
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: aglaomystic-db
+    environment:
+      POSTGRES_USER: aglaomystic
+      POSTGRES_PASSWORD: aglaomystic_dev
+      POSTGRES_DB: aglaomystic
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - aglaomystic_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aglaomystic"]
+      interval: 5s
+      retries: 10
+volumes:
+  aglaomystic_pgdata:

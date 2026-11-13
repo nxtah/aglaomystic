@@ -1,0 +1,98 @@
+"use server";
+
+import { eq } from "drizzle-orm";
+import { updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { slugify } from "@/lib/admin/slug";
+import { requireAdmin } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { productImages, products } from "@/lib/db/schema";
+import { deleteImageFile, saveImage } from "@/lib/storage";
+
+const money = z.preprocess((v) => (v === "" || v == null ? null : Number(v)), z.number().int("Harus bilangan bulat").min(0, "Tidak boleh negatif").max(2_000_000_000).nullable());
+const schema = z.object({
+  name: z.string().trim().min(2, "Nama minimal 2 karakter").max(150),
+  slug: z.string().trim().max(150).optional(),
+  sku: z.string().trim().max(60).optional(),
+  categoryId: z.coerce.number().int().positive("Pilih kategori"),
+  shortDescription: z.string().trim().max(300).optional(),
+  description: z.string().trim().max(5000).optional(),
+  careNotes: z.string().max(2000).optional(),
+  sellingPrice: money,
+  costPrice: money,
+  stockQuantity: money,
+  availability: z.enum(["available", "out_of_stock", "preorder"]),
+  status: z.enum(["draft", "published", "archived"]),
+  newAlt: z.string().trim().max(200).optional(),
+});
+
+export type FormState = { error?: string; fieldErrors?: Record<string, string> };
+
+export async function saveProduct(id: number | null, _: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const p = schema.safeParse(Object.fromEntries(fd));
+  if (!p.success) return { error: "Periksa isian.", fieldErrors: Object.fromEntries(p.error.issues.map((i) => [String(i.path[0]), i.message])) };
+  const d = p.data;
+  const slug = slugify(d.slug || d.name);
+  if (!slug) return { fieldErrors: { slug: "Slug tidak valid" } };
+
+  const [slugDupe] = await db.select({ id: products.id }).from(products).where(eq(products.slug, slug));
+  if (slugDupe && slugDupe.id !== id) return { fieldErrors: { slug: "Slug sudah dipakai" } };
+  const sku = d.sku || null;
+  if (sku) {
+    const [skuDupe] = await db.select({ id: products.id }).from(products).where(eq(products.sku, sku));
+    if (skuDupe && skuDupe.id !== id) return { fieldErrors: { sku: "SKU sudah dipakai" } };
+  }
+
+  const files = fd.getAll("images").filter((f): f is File => f instanceof File && f.size > 0);
+  const saved: string[] = [];
+  for (const f of files) {
+    const r = await saveImage(f, "products");
+    if ("error" in r) { await Promise.all(saved.map(deleteImageFile)); return { fieldErrors: { images: r.error } }; }
+    saved.push(r.url);
+  }
+
+  const values = {
+    name: d.name, slug, sku, categoryId: d.categoryId,
+    shortDescription: d.shortDescription || null, description: d.description || null,
+    careNotes: (d.careNotes ?? "").split("\n").map((s) => s.trim()).filter(Boolean),
+    sellingPrice: d.sellingPrice, costPrice: d.costPrice, stockQuantity: d.stockQuantity,
+    availability: d.availability, status: d.status, isSeed: false,
+  };
+
+  const productId = await db.transaction(async (tx) => {
+    let pid = id;
+    if (pid) {
+      await tx.update(products).set(values).where(eq(products.id, pid));
+      for (const [k, v] of fd.entries()) {
+        const m = /^alt_(\d+)$/.exec(k);
+        if (m && typeof v === "string" && v.trim()) await tx.update(productImages).set({ altText: v.trim().slice(0, 200) }).where(eq(productImages.id, Number(m[1])));
+      }
+    } else {
+      [{ id: pid }] = await tx.insert(products).values(values).returning({ id: products.id });
+    }
+    if (saved.length) await tx.insert(productImages).values(saved.map((url, i) => ({ productId: pid!, imageUrl: url, altText: d.newAlt || d.name, sortOrder: i })));
+    return pid!;
+  });
+
+  updateTag("catalog");
+  redirect(id ? "/admin/produk" : `/admin/produk/${productId}`);
+}
+
+export async function deleteProductImage(productId: number, imageId: number) {
+  await requireAdmin();
+  const [img] = await db.delete(productImages).where(eq(productImages.id, imageId)).returning();
+  if (img) await deleteImageFile(img.imageUrl);
+  updateTag("catalog");
+  redirect(`/admin/produk/${productId}`);
+}
+
+export async function deleteProduct(id: number) {
+  await requireAdmin();
+  const imgs = await db.select().from(productImages).where(eq(productImages.productId, id));
+  await db.delete(products).where(eq(products.id, id));
+  await Promise.all(imgs.map((i) => deleteImageFile(i.imageUrl)));
+  updateTag("catalog");
+  redirect("/admin/produk");
+}
