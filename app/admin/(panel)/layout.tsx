@@ -2,27 +2,27 @@ import { Suspense } from "react";
 import { logout } from "@/app/admin/login/actions";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { LeafLoader } from "@/components/motion/LeafLoader";
+import { count, eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { inquiries } from "@/lib/db/schema";
 
 export const metadata = { robots: { index: false, follow: false } };
 
-const items: [string, string][] = [
-  ["/admin", "Dashboard"],
-  ["/admin/produk", "Produk"],
-  ["/admin/kategori", "Kategori"],
-  ["/admin/artikel", "Edukasi"],
-  ["/admin/testimoni", "Testimoni"],
-  ["/admin/leads", "Leads"],
-  ["/admin/analitik", "Analitik"],
-  ["/admin/keuangan", "Keuangan"],
-  ["/admin/pengaturan", "Pengaturan"],
+// Dikelompokkan menurut pekerjaan: yang paling sering (leads) di atas, pengaturan paling bawah.
+const groups: { title: string; items: [string, string][] }[] = [
+  { title: "Harian", items: [["/admin", "Dashboard"], ["/admin/leads", "Leads"], ["/admin/keuangan", "Keuangan"]] },
+  { title: "Konten situs", items: [["/admin/produk", "Produk"], ["/admin/kategori", "Kategori"], ["/admin/artikel", "Edukasi"], ["/admin/testimoni", "Testimoni"]] },
+  { title: "Laporan", items: [["/admin/analitik", "Analitik"]] },
+  { title: "Sistem", items: [["/admin/pengaturan", "Pengaturan"]] },
 ];
 
 async function Shell({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
+  const [{ n: newLeads }] = await db.select({ n: count() }).from(inquiries).where(eq(inquiries.status, "new"));
   return (
     <div className="admin flex min-h-screen flex-col bg-ivory md:flex-row">
-      <AdminNav items={items} email={admin.email} logout={logout} />
+      <AdminNav groups={groups} email={admin.email} logout={logout} newLeads={newLeads} />
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 md:py-10 lg:px-12">
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>

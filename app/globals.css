@@ -144,3 +144,7 @@ body {
   .admin tbody tr:hover { background: color-mix(in oklab, var(--color-soft-sage) 35%, white); }
   .admin .overflow-x-auto.rounded-xl { border-radius: 1.5rem; border-color: color-mix(in oklab, var(--color-deep-forest) 8%, transparent); box-shadow: 0 18px 40px -30px rgb(14 42 32 / .35); }
 }
+@layer components {
+  .admin section.rounded-xl { border-radius: 1.75rem; border-color: color-mix(in oklab, var(--color-deep-forest) 8%, transparent); background: rgb(255 255 255 / .8); }
+  .admin .font-serif { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.03em; }
+}

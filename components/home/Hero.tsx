@@ -26,11 +26,17 @@ export function Hero() {
             Pilih tanaman, baca cara merawatnya, lalu tanya langsung lewat WhatsApp.
           </p>
 
-          <form style={{ "--i": 3 } as React.CSSProperties} action="/katalog" role="search" className="mt-9 flex w-full max-w-md items-center rounded-full bg-ivory p-1.5 shadow-[0_20px_50px_-20px_rgb(0_0_0/.6)] focus-within:ring-4 focus-within:ring-blush/40">
+          <form style={{ "--i": 3 } as React.CSSProperties} action="/katalog" role="search" className="group/s relative mt-9 w-full max-w-md">
             <label htmlFor="hero-q" className="sr-only">Cari tanaman</label>
-            <svg aria-hidden viewBox="0 0 24 24" className="ml-4 size-5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="1.75"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <input id="hero-q" name="q" type="search" placeholder="Cari Aglaonema…" className="min-w-0 flex-1 bg-transparent px-3 py-2 text-base text-charcoal placeholder:text-muted focus:outline-none" />
-            <button className="min-h-12 shrink-0 rounded-full bg-deep-forest px-6 text-sm font-semibold text-ivory transition-colors hover:bg-forest">Cari</button>
+            <div className="flex items-center gap-1 rounded-full bg-ivory/[0.08] p-1.5 ring-1 ring-ivory/20 backdrop-blur-md transition-all duration-500 ease-(--ease-leaf) focus-within:bg-ivory focus-within:ring-ivory hover:ring-ivory/40">
+              <span aria-hidden className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-deep-forest ring-1 ring-ivory/15">
+                <AglaoLeaf variant="red" seed={4} className="h-10 w-auto translate-y-1.5 rotate-[24deg] transition-transform duration-700 ease-(--ease-leaf) group-focus-within/s:rotate-[-8deg]" />
+              </span>
+              <input id="hero-q" name="q" type="search" placeholder="Cari Aglaonema, Monstera…" className="min-w-0 flex-1 bg-transparent px-3 py-2 text-base text-ivory placeholder:text-ivory/55 focus:outline-none group-focus-within/s:text-charcoal group-focus-within/s:placeholder:text-muted" />
+              <button aria-label="Cari" className="grid size-11 shrink-0 place-items-center rounded-full bg-blush text-deep-forest transition-transform duration-300 hover:scale-105 active:scale-95">
+                <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>
+              </button>
+            </div>
           </form>
 
           <div style={{ "--i": 4 } as React.CSSProperties} className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">

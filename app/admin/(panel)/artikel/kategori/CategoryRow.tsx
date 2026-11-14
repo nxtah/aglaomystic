@@ -5,7 +5,7 @@ import { saveArticleCategory, type CatState } from "../actions";
 
 export function CategoryRow({ id, name = "", sortOrder = 0 }: { id: number | null; name?: string; sortOrder?: number }) {
   const [state, action, pending] = useActionState<CatState, FormData>(saveArticleCategory.bind(null, id), {});
-  const ctl = "rounded-lg border border-line bg-white px-3 py-2 text-sm";
+  const ctl = "min-h-11 rounded-full bg-white px-4 py-2 ring-1 ring-deep-forest/10 focus:outline-none focus:ring-2 focus:ring-sage text-sm";
   return (
     <form action={action} className="flex flex-wrap items-center gap-2">
       <label className="sr-only" htmlFor={`n-${id ?? "new"}`}>Nama kategori</label>

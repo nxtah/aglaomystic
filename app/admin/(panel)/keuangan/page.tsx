@@ -56,8 +56,8 @@ export default async function Keuangan({ searchParams }: { searchParams: Promise
       )}
 
       <div className="mt-8 grid gap-6 xl:grid-cols-2">
-        <section className="rounded-xl border border-line bg-white p-5"><h2 className="mb-4 text-2xl">Catat pemasukan</h2><IncomeForm today={today} /></section>
-        <section className="rounded-xl border border-line bg-white p-5"><h2 className="mb-4 text-2xl">Catat pengeluaran</h2><ExpenseForm categories={cats} today={today} /></section>
+        <section id="catat-pemasukan" className="rounded-xl border border-line bg-white p-5"><h2 className="mb-4 text-2xl">Catat pemasukan</h2><IncomeForm today={today} /></section>
+        <section id="catat-pengeluaran" className="rounded-xl border border-line bg-white p-5"><h2 className="mb-4 text-2xl">Catat pengeluaran</h2><ExpenseForm categories={cats} today={today} /></section>
       </div>
 
       <Ledger title="Pemasukan" empty="Belum ada pemasukan di periode ini." rows={inc.map((r) => ({ id: r.id, date: r.incomeDate, desc: r.description, meta: [r.source, r.inquiryId ? `Lead #${r.inquiryId}` : null].filter(Boolean).join(", "), amount: r.amount, del: deleteIncome.bind(null, r.id) }))} />

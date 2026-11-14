@@ -25,7 +25,7 @@ export default async function LeadsAdmin({ searchParams }: { searchParams: Promi
   ]);
   const clean = Object.fromEntries(Object.entries(sp).filter(([k, v]) => v && k !== "page")) as Record<string, string>;
   const href = (p: number) => `/admin/leads?${new URLSearchParams({ ...clean, page: String(p) })}`;
-  const ctl = "rounded-lg border border-line bg-white px-3 py-2 text-sm";
+  const ctl = "min-h-11 rounded-full bg-white px-4 py-2 text-sm ring-1 ring-deep-forest/10 focus:outline-none focus:ring-2 focus:ring-sage";
   return (
     <>
       <div className="flex items-center justify-between">

@@ -35,7 +35,7 @@ export default async function ProdukAdmin({ searchParams }: { searchParams: Prom
     db.select({ id: categories.id, name: categories.name }).from(categories).orderBy(asc(categories.name)),
   ]);
   const href = (p: number) => { const u = new URLSearchParams(); for (const [k, v] of Object.entries({ ...sp, page: String(p) })) if (v) u.set(k, v); return `/admin/produk?${u}`; };
-  const ctl = "rounded-lg border border-line bg-white px-3 py-2 text-sm";
+  const ctl = "min-h-11 rounded-full bg-white px-4 py-2 ring-1 ring-deep-forest/10 focus:outline-none focus:ring-2 focus:ring-sage text-sm";
 
   return (
     <>

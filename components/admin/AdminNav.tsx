@@ -18,7 +18,19 @@ const icons: Record<string, string> = {
   "/admin/pengaturan": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 12l2-1-1-3-2 .3-1.4-1.4.3-2-3-1-1 2h-2l-1-2-3 1 .3 2L5.8 7.3 4 7 3 10l2 1v2l-2 1 1 3 2-.3 1.4 1.4-.3 2 3 1 1-2h2l1 2 3-1-.3-2 1.4-1.4 2 .3 1-3-2-1z",
 };
 
-export function AdminNav({ items, email, logout }: { items: [string, string][]; email: string; logout: () => Promise<void> }) {
+type Group = { title: string; items: [string, string][] };
+
+const create: [string, string][] = [
+  ["/admin/produk/baru", "Produk"],
+  ["/admin/artikel/baru", "Artikel"],
+  ["/admin/testimoni/baru", "Testimoni"],
+  ["/admin/kategori/baru", "Kategori produk"],
+  ["/admin/keuangan#catat-pemasukan", "Pemasukan"],
+  ["/admin/keuangan#catat-pengeluaran", "Pengeluaran"],
+];
+
+export function AdminNav({ groups, email, logout, newLeads }: { groups: Group[]; email: string; logout: () => Promise<void>; newLeads: number }) {
+  const items = groups.flatMap((g) => g.items);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [prev, setPrev] = useState(pathname);
@@ -28,18 +40,41 @@ export function AdminNav({ items, email, logout }: { items: [string, string][]; 
 
   const body = (
     <>
-      <nav aria-label="Admin" className="flex flex-col gap-1 px-3">
-        {items.map(([href, label]) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={isActive(href) ? "page" : undefined}
-            className={`group flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm transition-colors ${isActive(href) ? "bg-ivory text-deep-forest" : "text-ivory/75 hover:bg-ivory/10 hover:text-ivory"}`}
-          >
-            <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={icons[href]} /></svg>
-            {label}
-            {isActive(href) && <span aria-hidden className="ml-auto size-1.5 rounded-full bg-blush" />}
-          </Link>
+      {/* Satu pintu untuk membuat apa pun: alur tercepat untuk tugas harian. */}
+      <details key={pathname} className="group/new relative mx-3 mb-5">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-center gap-2 rounded-full bg-blush font-semibold text-deep-forest transition-colors hover:bg-blush-soft [&::-webkit-details-marker]:hidden">
+          <svg aria-hidden viewBox="0 0 24 24" className="size-5 transition-transform duration-300 group-open/new:rotate-45" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+          Buat baru
+        </summary>
+        <ul className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-10 grid grid-cols-2 gap-1 rounded-3xl bg-ivory p-2 text-sm text-deep-forest shadow-[0_24px_50px_-20px_rgb(0_0_0/.6)]">
+          {create.map(([href, label]) => (
+            <li key={href}><Link href={href} className="flex min-h-11 items-center rounded-2xl px-3 hover:bg-soft-sage">{label}</Link></li>
+          ))}
+        </ul>
+      </details>
+
+      <nav aria-label="Admin" className="space-y-5 px-3">
+        {groups.map((g) => (
+          <div key={g.title}>
+            <p className="px-3 pb-1.5 text-xs text-ivory/40">{g.title}</p>
+            <ul className="space-y-0.5">
+              {g.items.map(([href, label]) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    aria-current={isActive(href) ? "page" : undefined}
+                    className={`group flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm transition-colors ${isActive(href) ? "bg-ivory font-semibold text-deep-forest" : "text-ivory/75 hover:bg-ivory/10 hover:text-ivory"}`}
+                  >
+                    <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={icons[href]} /></svg>
+                    {label}
+                    {href === "/admin/leads" && newLeads > 0 && (
+                      <span className="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-blush px-1.5 text-xs font-semibold text-deep-forest" aria-label={`${newLeads} lead baru`}>{newLeads}</span>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
       </nav>
       <div className="mt-auto px-3 pb-5 pt-8">

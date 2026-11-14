@@ -112,7 +112,7 @@ export function Header({ announcement }: { announcement?: string | null }) {
         aria-hidden={!open}
         inert={!open}
       >
-        <nav aria-label="Utama (mobile)" className="flex h-full flex-col justify-between px-6 pb-10 pt-28">
+        <nav aria-label="Utama (mobile)" className="relative z-10 flex h-full flex-col justify-between px-6 pb-10 pt-28">
           <ul className="space-y-1">
             {[{ href: "/", label: "Beranda" }, ...nav].map((n, i) => (
               <li key={n.href} className="overflow-hidden">
@@ -127,9 +127,9 @@ export function Header({ announcement }: { announcement?: string | null }) {
               </li>
             ))}
           </ul>
-          <Link href="/kontak" className="relative z-10 inline-flex min-h-14 items-center justify-center rounded-full bg-blush px-6 font-semibold text-deep-forest">Konsultasi</Link>
+          <Link href="/kontak" className="relative z-10 inline-flex min-h-14 items-center justify-center rounded-full bg-blush px-6 font-semibold text-deep-forest shadow-[0_16px_40px_-12px_rgb(0_0_0/.6)]">Konsultasi</Link>
         </nav>
-        <div aria-hidden className="pointer-events-none absolute -bottom-10 -right-10 flex gap-0 opacity-90">
+        <div aria-hidden className="pointer-events-none absolute -bottom-24 -right-16 z-0 flex gap-0 opacity-60">
           <AglaoLeaf variant="silver" seed={11} className={`h-72 w-auto origin-bottom transition-transform delay-200 duration-1000 ease-(--ease-leaf) ${open ? "rotate-[-24deg]" : "rotate-[-24deg] translate-y-full"}`} />
           <AglaoLeaf variant="red" seed={5} className={`-ml-16 h-96 w-auto origin-bottom transition-transform delay-300 duration-1000 ease-(--ease-leaf) ${open ? "rotate-[8deg]" : "rotate-[8deg] translate-y-full"}`} />
         </div>

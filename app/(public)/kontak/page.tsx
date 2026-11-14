@@ -36,8 +36,8 @@ export default function Kontak({ searchParams }: { searchParams: SP }) {
   return (
     <>
     <PageHeader title="Kontak" description="Isi formulir, lalu kami arahkan Anda ke WhatsApp." leaf="red" seed={44} />
-    <Container className="relative z-10 -mt-10 max-w-2xl sm:-mt-12">
-      <div className="rounded-[2rem] bg-white p-6 shadow-[0_24px_60px_-30px_rgb(14_42_32/.5)] ring-1 ring-deep-forest/5 sm:p-10">
+    <Container className="relative z-10 -mt-10 sm:-mt-12">
+      <div className="mx-auto max-w-2xl rounded-[2rem] bg-white p-6 shadow-[0_24px_60px_-30px_rgb(14_42_32/.5)] ring-1 ring-deep-forest/5 sm:p-10">
         <Suspense fallback={<Skeleton className="h-96" />}>
           <Form searchParams={searchParams} />
         </Suspense>

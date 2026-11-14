@@ -44,7 +44,7 @@ export default async function EditProduk({ params }: { params: Promise<{ id: str
           <h2 className="text-2xl">Hapus foto</h2>
           <ul className="mt-3 space-y-2">
             {images.map((img) => (
-              <li key={img.id} className="flex items-center justify-between rounded-lg border border-line bg-white px-3 py-2 text-sm">
+              <li key={img.id} className="flex items-center justify-between min-h-11 rounded-full bg-white px-4 py-2 ring-1 ring-deep-forest/10 focus:outline-none focus:ring-2 focus:ring-sage text-sm">
                 <span className="truncate">{img.altText}</span>
                 <form action={deleteProductImage.bind(null, p.id, img.id)}><DeleteButton title="Hapus foto ini?" description="Foto dihapus permanen." /></form>
               </li>

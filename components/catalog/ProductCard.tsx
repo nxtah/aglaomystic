@@ -38,12 +38,12 @@ export function ProductCard({ slug, name, category, price, available, imageUrl, 
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
         </span>
       </div>
-      <div className="mt-4 flex items-start justify-between gap-3 px-1">
+      <div className="mt-4 flex flex-col gap-1 px-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="min-w-0">
           <h3 className="truncate text-xl text-deep-forest sm:text-2xl">{name}</h3>
           <p className="mt-1 text-sm text-muted">{category}</p>
         </div>
-        <p className="shrink-0 pt-1 text-sm font-semibold text-deep-forest">{price === null ? "Tanya harga" : formatIDR(price)}</p>
+        <p className="shrink-0 text-sm font-semibold text-deep-forest sm:pt-1">{price === null ? "Tanya harga" : formatIDR(price)}</p>
       </div>
     </Link>
   );
