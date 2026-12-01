@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
+import { Button } from "@/components/ui/Button";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { inquiries, products } from "@/lib/db/schema";
@@ -25,6 +26,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
       <dl className="mt-6 grid max-w-2xl gap-x-6 gap-y-3 text-sm sm:grid-cols-[10rem_1fr]">
         {rows.map(([k, v]) => (<div key={k} className="contents"><dt className="text-muted">{k}</dt><dd className="whitespace-pre-line">{v || "–"}</dd></div>))}
       </dl>
+      <div className="mt-8 flex flex-wrap gap-2"><Button href={`/admin/caption?lead=${i.id}`}>Buat pesan AI</Button><Button href={`/admin/penjualan/baru?lead=${i.id}`} variant="secondary">Catat penjualan</Button></div>
       <h2 className="mt-10 mb-4 text-2xl">Tindak lanjut</h2>
       <LeadForm id={i.id} status={i.status} notes={i.adminNotes ?? ""} />
     </>

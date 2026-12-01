@@ -60,7 +60,7 @@ export default async function Keuangan({ searchParams }: { searchParams: Promise
         <section id="catat-pengeluaran" className="rounded-xl border border-line bg-white p-5"><h2 className="mb-4 text-2xl">Catat pengeluaran</h2><ExpenseForm categories={cats} today={today} /></section>
       </div>
 
-      <Ledger title="Pemasukan" empty="Belum ada pemasukan di periode ini." rows={inc.map((r) => ({ id: r.id, date: r.incomeDate, desc: r.description, meta: [r.source, r.inquiryId ? `Lead #${r.inquiryId}` : null].filter(Boolean).join(", "), amount: r.amount, del: deleteIncome.bind(null, r.id) }))} />
+      <Ledger title="Pemasukan" empty="Belum ada pemasukan di periode ini." rows={inc.map((r) => ({ id: r.id, date: r.incomeDate, desc: r.description, meta: [r.source, r.inquiryId ? `Lead #${r.inquiryId}` : null].filter(Boolean).join(", "), amount: r.amount, del: r.saleId ? undefined : deleteIncome.bind(null, r.id) }))} />
       <Ledger title="Pengeluaran" empty="Belum ada pengeluaran di periode ini." rows={exp.map(({ e, cat }) => ({ id: e.id, date: e.expenseDate, desc: e.description, meta: `${cat}${e.isFixedCost ? ", biaya tetap" : ""}`, amount: e.amount, del: deleteExpense.bind(null, e.id) }))} />
 
       <section className="mt-10 max-w-2xl rounded-xl border border-line bg-white p-5">
@@ -78,7 +78,7 @@ export default async function Keuangan({ searchParams }: { searchParams: Promise
   );
 }
 
-function Ledger({ title, empty, rows }: { title: string; empty: string; rows: { id: number; date: string; desc: string; meta: string; amount: number; del: () => Promise<void> }[] }) {
+function Ledger({ title, empty, rows }: { title: string; empty: string; rows: { id: number; date: string; desc: string; meta: string; amount: number; del?: () => Promise<void> }[] }) {
   return (
     <section className="mt-8">
       <h2 className="text-2xl">{title}</h2>
@@ -90,7 +90,7 @@ function Ledger({ title, empty, rows }: { title: string; empty: string; rows: { 
               <tr key={r.id} className="border-b border-line last:border-0">
                 <td className="whitespace-nowrap p-3">{r.date}</td><td className="p-3">{r.desc}</td><td className="p-3 text-muted">{r.meta || "–"}</td>
                 <td className="p-3 text-right tabular-nums">{formatIDR(r.amount)}</td>
-                <td className="p-3 text-right"><form action={r.del}><DeleteButton title="Hapus catatan ini?" description="Catatan dihapus permanen dan total dihitung ulang." /></form></td>
+                <td className="p-3 text-right">{r.del ? <form action={r.del}><DeleteButton title="Hapus catatan ini?" description="Catatan dihapus permanen dan total dihitung ulang." /></form> : <span className="text-xs text-muted">Otomatis dari penjualan</span>}</td>
               </tr>
             ))}</tbody>
           </table>

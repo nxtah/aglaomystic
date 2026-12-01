@@ -54,7 +54,7 @@ export default async function EditProduk({ params }: { params: Promise<{ id: str
       )}
       <section className="mt-10 max-w-3xl border-t border-line pt-6">
         <form action={deleteProduct.bind(null, p.id)}>
-          <DeleteButton label="Hapus produk" title={`Hapus "${p.name}"?`} description="Produk dan fotonya dihapus permanen. Untuk menyembunyikan saja, ubah status menjadi Diarsipkan." />
+          <DeleteButton label="Hapus produk" title={`Hapus "${p.name}"?`} description="Produk dan fotonya dihapus permanen. Bila punya riwayat stok atau penjualan, produk diarsipkan. Untuk menyembunyikan saja, ubah status menjadi Diarsipkan." />
         </form>
       </section>
     </>

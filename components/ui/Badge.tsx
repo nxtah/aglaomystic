@@ -3,6 +3,7 @@ const tones = {
   success: "bg-success/10 text-success",
   error: "bg-error/10 text-error",
   muted: "bg-line text-muted",
+  warning: "bg-blush-soft text-deep-forest",
 };
 
 export function Badge({ tone = "neutral", children }: { tone?: keyof typeof tones; children: React.ReactNode }) {

@@ -43,7 +43,9 @@ export function ProductForm({ id, initial: i, categories, images }: Props) {
         <legend className="mb-3 font-serif text-2xl">Harga dan stok</legend>
         <Input label="Harga jual (Rp)" name="sellingPrice" type="number" min={0} defaultValue={i.sellingPrice} hint="Kosong = tampil &quot;Tanya harga&quot;" error={fe.sellingPrice} />
         <Input label="Harga modal (Rp)" name="costPrice" type="number" min={0} defaultValue={i.costPrice} hint="Privat, tidak tampil di situs" error={fe.costPrice} />
-        <Input label="Jumlah stok" name="stockQuantity" type="number" min={0} defaultValue={i.stockQuantity} hint="Opsional" error={fe.stockQuantity} />
+        {id === null
+          ? <Input label="Stok awal" name="stockQuantity" type="number" min={0} hint="Opsional. Setelah ini diubah lewat menu Stok" error={fe.stockQuantity} />
+          : <p className="self-center text-sm text-muted">Stok: <b className="text-deep-forest">{i.stockQuantity === "" ? "belum dilacak" : i.stockQuantity}</b><br /><a href={`/admin/stok/${id}`} className="font-semibold text-deep-forest underline">Kelola stok</a></p>}
         <Select label="Ketersediaan" name="availability" defaultValue={i.availability}>
           <option value="available">Tersedia</option><option value="out_of_stock">Stok habis</option><option value="preorder">Pre-order</option>
         </Select>

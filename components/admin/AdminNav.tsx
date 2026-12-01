@@ -14,6 +14,10 @@ const icons: Record<string, string> = {
   "/admin/testimoni": "M5 5h14v10H9l-4 4z",
   "/admin/leads": "M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 8v6M22 11h-6",
   "/admin/analitik": "M4 19h16M7 15l4-5 3 3 5-7",
+  "/admin/penjualan": "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2",
+  "/admin/stok": "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8",
+  "/admin/caption": "M4 20l1-5L16 4l4 4L9 19zM14 6l4 4",
+  "/admin/bisnis": "M5 20v-6M12 20V4M19 20v-9",
   "/admin/keuangan": "M3 7h18v12H3zM3 11h18M7 15h3",
   "/admin/pengaturan": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 12l2-1-1-3-2 .3-1.4-1.4.3-2-3-1-1 2h-2l-1-2-3 1 .3 2L5.8 7.3 4 7 3 10l2 1v2l-2 1 1 3 2-.3 1.4 1.4-.3 2 3 1 1-2h2l1 2 3-1-.3-2 1.4-1.4 2 .3 1-3-2-1z",
 };
@@ -21,6 +25,7 @@ const icons: Record<string, string> = {
 type Group = { title: string; items: [string, string][] };
 
 const create: [string, string][] = [
+  ["/admin/penjualan/baru", "Penjualan"],
   ["/admin/produk/baru", "Produk"],
   ["/admin/artikel/baru", "Artikel"],
   ["/admin/testimoni/baru", "Testimoni"],

@@ -1,6 +1,6 @@
 "use server";
 
-import { count, eq } from "drizzle-orm";
+import { and, count, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
@@ -47,7 +47,7 @@ export async function addExpenseCategory(_: FinState, fd: FormData): Promise<Fin
 }
 
 export async function deleteExpense(id: number) { await requireAdmin(); await db.delete(expenses).where(eq(expenses.id, id)); revalidatePath("/admin/keuangan"); }
-export async function deleteIncome(id: number) { await requireAdmin(); await db.delete(incomeEntries).where(eq(incomeEntries.id, id)); revalidatePath("/admin/keuangan"); }
+export async function deleteIncome(id: number) { await requireAdmin(); await db.delete(incomeEntries).where(and(eq(incomeEntries.id, id), isNull(incomeEntries.saleId))); revalidatePath("/admin/keuangan"); }
 export async function deleteExpenseCategory(id: number) {
   await requireAdmin();
   const [{ n }] = await db.select({ n: count() }).from(expenses).where(eq(expenses.categoryId, id));

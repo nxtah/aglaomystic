@@ -11,9 +11,10 @@ export const metadata = { robots: { index: false, follow: false } };
 
 // Dikelompokkan menurut pekerjaan: yang paling sering (leads) di atas, pengaturan paling bawah.
 const groups: { title: string; items: [string, string][] }[] = [
-  { title: "Harian", items: [["/admin", "Dashboard"], ["/admin/leads", "Leads"], ["/admin/keuangan", "Keuangan"]] },
+  { title: "Harian", items: [["/admin", "Dashboard"], ["/admin/leads", "Leads"], ["/admin/penjualan", "Penjualan"], ["/admin/stok", "Stok"], ["/admin/keuangan", "Keuangan"]] },
   { title: "Konten situs", items: [["/admin/produk", "Produk"], ["/admin/kategori", "Kategori"], ["/admin/artikel", "Edukasi"], ["/admin/testimoni", "Testimoni"]] },
-  { title: "Laporan", items: [["/admin/analitik", "Analitik"]] },
+  { title: "Pemasaran", items: [["/admin/caption", "AI caption"]] },
+  { title: "Laporan", items: [["/admin/bisnis", "Business Intelligence"], ["/admin/analitik", "Analitik situs"]] },
   { title: "Sistem", items: [["/admin/pengaturan", "Pengaturan"]] },
 ];
 

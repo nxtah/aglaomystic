@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, lte, ne, sql } from "drizzle-orm";
 import Link from "next/link";
 import { AglaoLeaf } from "@/components/botanic/AglaoLeaf";
 import { requireAdmin } from "@/lib/auth";
@@ -23,7 +23,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const sumOf = (c: typeof incomeEntries.amount | typeof expenses.amount) => sql<number>`coalesce(sum(${c}), 0)`.mapWith(Number);
   const queue = db.select({ id: inquiries.id, name: inquiries.customerName, type: inquiries.inquiryType, at: inquiries.createdAt })
     .from(inquiries).where(eq(inquiries.status, "new")).orderBy(desc(inquiries.createdAt)).limit(5);
-  const [[visits], [clicks], [submitted], [newLeads], [published], [inc], [exp], leads] = await Promise.all([
+  const [[visits], [clicks], [submitted], [newLeads], [published], [inc], [exp], leads, lowStock] = await Promise.all([
     ev("page_view"),
     ev("whatsapp_cta_click"),
     ev("inquiry_form_submitted"),
@@ -32,12 +32,13 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     db.select({ n: count(), total: sumOf(incomeEntries.amount) }).from(incomeEntries).where(gte(incomeEntries.incomeDate, sinceDay)),
     db.select({ n: count(), total: sumOf(expenses.amount) }).from(expenses).where(gte(expenses.expenseDate, sinceDay)),
     queue,
+    db.select({ id: products.id, name: products.name, stock: products.stockQuantity }).from(products).where(and(ne(products.status, "archived"), lte(products.stockQuantity, products.minStock))).orderBy(asc(products.stockQuantity)).limit(8),
   ]);
   const typeLabel = { product: "Tanya produk", consultation: "Konsultasi", service: "Layanan offline", general: "Lainnya" } as const;
   const actions = [
-    ["/admin/produk/baru", "Tambah produk", "red"],
-    ["/admin/artikel/baru", "Tulis artikel", "silver"],
-    ["/admin/keuangan#catat-pemasukan", "Catat pemasukan", "emerald"],
+    ["/admin/penjualan/baru", "Catat penjualan", "red"],
+    ["/admin/stok", "Kelola stok", "silver"],
+    ["/admin/caption", "Buat caption AI", "emerald"],
     ["/admin/keuangan#catat-pengeluaran", "Catat pengeluaran", "lipstick"],
   ] as const;
 
@@ -105,6 +106,13 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           ))}
         </section>
       </div>
+
+      {lowStock.length > 0 && (
+        <section aria-labelledby="low" className="mt-4 rounded-[1.75rem] bg-blush-soft p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="low" className="text-2xl">Stok perlu diisi</h2><Link href="/admin/bisnis#restock" className="text-sm font-semibold text-deep-forest underline underline-offset-4">Lihat saran restock</Link></div>
+          <ul className="mt-4 flex flex-wrap gap-2">{lowStock.map((p) => <li key={p.id}><Link href={`/admin/stok/${p.id}`} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-ivory px-4 text-sm text-deep-forest hover:bg-white">{p.name}<b className={p.stock === 0 ? "text-error" : ""}>{p.stock === 0 ? "habis" : p.stock}</b></Link></li>)}</ul>
+        </section>
+      )}
 
       <p className="mt-10 text-xs text-muted">Sejak {since.toLocaleDateString("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" })}. Inquiry bukan penjualan.</p>
       <ul className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

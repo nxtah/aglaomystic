@@ -7,7 +7,8 @@ import { z } from "zod";
 import { slugify } from "@/lib/admin/slug";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { productImages, products } from "@/lib/db/schema";
+import { productImages, products, saleItems, stockMovements } from "@/lib/db/schema";
+import { moveStock } from "@/lib/stock";
 import { deleteImageFile, saveImage } from "@/lib/storage";
 
 const money = z.preprocess((v) => (v === "" || v == null ? null : Number(v)), z.number().int("Harus bilangan bulat").min(0, "Tidak boleh negatif").max(2_000_000_000).nullable());
@@ -21,7 +22,7 @@ const schema = z.object({
   careNotes: z.string().max(2000).optional(),
   sellingPrice: money,
   costPrice: money,
-  stockQuantity: money,
+  stockQuantity: money.optional(),
   availability: z.enum(["available", "out_of_stock", "preorder"]),
   status: z.enum(["draft", "published", "archived"]),
   newAlt: z.string().trim().max(200).optional(),
@@ -30,7 +31,7 @@ const schema = z.object({
 export type FormState = { error?: string; fieldErrors?: Record<string, string> };
 
 export async function saveProduct(id: number | null, _: FormState, fd: FormData): Promise<FormState> {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const p = schema.safeParse(Object.fromEntries(fd));
   if (!p.success) return { error: "Periksa isian.", fieldErrors: Object.fromEntries(p.error.issues.map((i) => [String(i.path[0]), i.message])) };
   const d = p.data;
@@ -57,7 +58,7 @@ export async function saveProduct(id: number | null, _: FormState, fd: FormData)
     name: d.name, slug, sku, categoryId: d.categoryId,
     shortDescription: d.shortDescription || null, description: d.description || null,
     careNotes: (d.careNotes ?? "").split("\n").map((s) => s.trim()).filter(Boolean),
-    sellingPrice: d.sellingPrice, costPrice: d.costPrice, stockQuantity: d.stockQuantity,
+    sellingPrice: d.sellingPrice, costPrice: d.costPrice,
     availability: d.availability, status: d.status, isSeed: false,
   };
 
@@ -71,6 +72,8 @@ export async function saveProduct(id: number | null, _: FormState, fd: FormData)
       }
     } else {
       [{ id: pid }] = await tx.insert(products).values(values).returning({ id: products.id });
+      // Stok awal hanya saat produk baru; setelah itu lewat menu Stok supaya ada jejaknya.
+      if (d.stockQuantity != null) await moveStock(tx, { productId: pid, type: "opening", setTo: d.stockQuantity, unitCost: d.costPrice, adminId: admin.id });
     }
     if (saved.length) await tx.insert(productImages).values(saved.map((url, i) => ({ productId: pid!, imageUrl: url, altText: d.newAlt || d.name, sortOrder: i })));
     return pid!;
@@ -90,6 +93,16 @@ export async function deleteProductImage(productId: number, imageId: number) {
 
 export async function deleteProduct(id: number) {
   await requireAdmin();
+  // Riwayat stok/penjualan harus tetap utuh: produk yang punya riwayat diarsipkan, bukan dihapus.
+  const [[mv], [si]] = await Promise.all([
+    db.select({ id: stockMovements.id }).from(stockMovements).where(eq(stockMovements.productId, id)).limit(1),
+    db.select({ id: saleItems.id }).from(saleItems).where(eq(saleItems.productId, id)).limit(1),
+  ]);
+  if (mv || si) {
+    await db.update(products).set({ status: "archived" }).where(eq(products.id, id));
+    updateTag("catalog");
+    redirect("/admin/produk");
+  }
   const imgs = await db.select().from(productImages).where(eq(productImages.productId, id));
   await db.delete(products).where(eq(products.id, id));
   await Promise.all(imgs.map((i) => deleteImageFile(i.imageUrl)));
