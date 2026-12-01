@@ -35,8 +35,8 @@ export function ArticleForm({ id, initial: i, categories }: { id: number | null;
           <Select label="Status" name="status" defaultValue={i.status}><option value="draft">Draf</option><option value="published">Terbit</option><option value="archived">Diarsipkan</option></Select>
           <Input label="Tanggal publikasi (WIB)" name="publishedAt" type="datetime-local" defaultValue={i.publishedAt} hint="Tanggal masa depan = terjadwal" error={fe.publishedAt} />
           <div className="flex flex-col gap-2">
-            <Button type="submit" loading={pending}>Simpan</Button>
-            <Button type="submit" name="_next" value="preview" variant="secondary" disabled={pending}>Simpan &amp; pratinjau</Button>
+            <Button icon="check" type="submit" loading={pending}>Simpan</Button>
+            <Button icon="check" type="submit" name="_next" value="preview" variant="secondary" disabled={pending}>Simpan &amp; pratinjau</Button>
           </div>
         </div>
         <div className="space-y-4 rounded-xl border border-line bg-white p-5">

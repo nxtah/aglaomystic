@@ -19,7 +19,7 @@ export function SettingsForm({ initial: s }: { initial: Settings }) {
       <Textarea label="Area layanan" name="serviceAreaText" rows={2} defaultValue={s.serviceAreaText} error={fe.serviceAreaText} />
       <Input label="Pengumuman (bar atas situs)" name="announcement" defaultValue={s.announcement} hint="Kosong = bar disembunyikan" error={fe.announcement} />
       <div className="flex items-center gap-3">
-        <Button type="submit" loading={pending}>Simpan pengaturan</Button>
+        <Button icon="check" type="submit" loading={pending}>Simpan pengaturan</Button>
         {state.saved && <span role="status" className="text-sm text-success">Tersimpan</span>}
       </div>
     </form>

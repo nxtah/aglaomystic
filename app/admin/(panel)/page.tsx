@@ -1,3 +1,5 @@
+import { productThumbs } from "@/lib/queries/thumbs";
+import { Thumb } from "@/components/admin/Thumb";
 import { and, asc, count, desc, eq, gte, lte, ne, sql } from "drizzle-orm";
 import Link from "next/link";
 import { AglaoLeaf } from "@/components/botanic/AglaoLeaf";
@@ -34,6 +36,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     queue,
     db.select({ id: products.id, name: products.name, stock: products.stockQuantity }).from(products).where(and(ne(products.status, "archived"), lte(products.stockQuantity, products.minStock))).orderBy(asc(products.stockQuantity)).limit(8),
   ]);
+  const thumbs = await productThumbs(lowStock.map((p) => p.id));
   const typeLabel = { product: "Tanya produk", consultation: "Konsultasi", service: "Layanan offline", general: "Lainnya" } as const;
   const actions = [
     ["/admin/penjualan/baru", "Catat penjualan", "red"],
@@ -110,7 +113,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       {lowStock.length > 0 && (
         <section aria-labelledby="low" className="mt-4 rounded-[1.75rem] bg-blush-soft p-6">
           <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="low" className="text-2xl">Stok perlu diisi</h2><Link href="/admin/bisnis#restock" className="text-sm font-semibold text-deep-forest underline underline-offset-4">Lihat saran restock</Link></div>
-          <ul className="mt-4 flex flex-wrap gap-2">{lowStock.map((p) => <li key={p.id}><Link href={`/admin/stok/${p.id}`} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-ivory px-4 text-sm text-deep-forest hover:bg-white">{p.name}<b className={p.stock === 0 ? "text-error" : ""}>{p.stock === 0 ? "habis" : p.stock}</b></Link></li>)}</ul>
+          <ul className="mt-4 flex flex-wrap gap-2">{lowStock.map((p) => <li key={p.id}><Link href={`/admin/stok/${p.id}`} className="inline-flex min-h-14 items-center gap-3 rounded-full bg-ivory py-1.5 pl-1.5 pr-5 text-sm text-deep-forest hover:bg-white"><Thumb src={thumbs.get(p.id)} seed={p.id} className="size-11 rounded-full" />{p.name}<b className={p.stock === 0 ? "text-error" : ""}>{p.stock === 0 ? "habis" : p.stock}</b></Link></li>)}</ul>
         </section>
       )}
 

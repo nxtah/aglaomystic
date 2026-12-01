@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import { asc, desc, eq, ne } from "drizzle-orm";
 import { DeleteButton } from "@/components/admin/DeleteButton";
 import { aiStatus } from "@/lib/ai/openrouter";
@@ -35,9 +36,9 @@ export default async function Caption({ searchParams }: { searchParams: Promise<
         <section className="mt-12"><h2 className="text-3xl">Riwayat</h2>
           <ul className="mt-4 space-y-3">{history.map(({ c, product }) => (
             <li key={c.id} className="rounded-[1.5rem] bg-white/60 p-4 ring-1 ring-deep-forest/[0.07]"><details>
-              <summary className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-2"><span className="font-semibold text-deep-forest">{c.favorite ? "★ " : ""}{SEGMENTS[c.segment as Segment]?.label}: {GOALS[c.goal as Goal]}</span><span className="text-xs text-muted">{[product, c.createdAt.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" })].filter(Boolean).join(", ")}</span></summary>
+              <summary className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-2"><span className="font-semibold text-deep-forest">{c.favorite && <span className="mr-2 text-blush">★</span>}{SEGMENTS[c.segment as Segment]?.label}: {GOALS[c.goal as Goal]}</span><span className="text-xs text-muted">{[product, c.createdAt.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" })].filter(Boolean).join(", ")}</span></summary>
               <div className="mt-4 grid gap-3 md:grid-cols-2">{Object.entries(c.result).map(([k, t]) => <CaptionCard key={k} platform={k} text={t} name="" />)}</div>
-              <div className="mt-4 flex items-center gap-5"><form action={toggleFavorite.bind(null, c.id, !c.favorite)}><button className="min-h-11 text-sm font-semibold underline">{c.favorite ? "Lepas favorit" : "Jadikan favorit"}</button></form><form action={deleteCaption.bind(null, c.id)}><DeleteButton title="Hapus caption ini?" description="Dihapus permanen dari riwayat." /></form></div>
+              <div className="mt-4 flex items-center gap-5"><form action={toggleFavorite.bind(null, c.id, !c.favorite)}><button className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 ring-inset ring-deep-forest/20 hover:bg-soft-sage"><Icon name="star" />{c.favorite ? "Lepas favorit" : "Jadikan favorit"}</button></form><form action={deleteCaption.bind(null, c.id)}><DeleteButton title="Hapus caption ini?" description="Dihapus permanen dari riwayat." /></form></div>
             </details></li>))}</ul>
         </section>)}
     </>

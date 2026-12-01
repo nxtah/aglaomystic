@@ -1,3 +1,7 @@
+import Link from "next/link";
+import { Thumb } from "@/components/admin/Thumb";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { DeleteButton } from "@/components/admin/DeleteButton";
@@ -6,7 +10,7 @@ import { db } from "@/lib/db";
 import { categories, productImages, products } from "@/lib/db/schema";
 import { formatIDR } from "@/lib/format";
 import { pricing } from "@/lib/pricing";
-import { deleteProduct, deleteProductImage } from "../actions";
+import { deleteProduct, deleteProductImage, setPrimaryImage } from "../actions";
 import { ProductForm } from "../ProductForm";
 
 export default async function EditProduk({ params }: { params: Promise<{ id: string }> }) {
@@ -23,12 +27,31 @@ export default async function EditProduk({ params }: { params: Promise<{ id: str
   const pct = (n: number | null) => (n == null ? "–" : `${n.toFixed(1)}%`);
   return (
     <>
-      <h1 className="mb-6 text-4xl">Ubah produk</h1>
-      <dl className="mb-8 grid max-w-3xl gap-4 rounded-xl border border-line bg-white p-4 text-sm sm:grid-cols-3">
-        <div><dt className="text-muted">Laba kotor per unit</dt><dd className="font-medium">{calc.grossProfit == null ? "–" : formatIDR(calc.grossProfit)}</dd></div>
-        <div><dt className="text-muted">Markup (terhadap modal)</dt><dd className="font-medium">{pct(calc.markupPct)}</dd></div>
-        <div><dt className="text-muted">Margin (terhadap harga jual)</dt><dd className="font-medium">{pct(calc.marginPct)}</dd></div>
+      <nav aria-label="Breadcrumb" className="text-sm text-muted"><Link href="/admin/produk" className="underline">Produk</Link> / Ubah</nav>
+      <div className="mb-6 mt-2 flex flex-wrap items-center justify-between gap-3"><h1>{p.name}</h1><div className="flex flex-wrap gap-2"><Button icon="box" variant="secondary" href={`/admin/stok/${p.id}`}>Stok</Button><Button icon="spark" variant="secondary" href={`/admin/caption?produk=${p.id}`}>Caption</Button>{p.status === "published" && <Button icon="eye" variant="secondary" href={`/katalog/${p.slug}`}>Lihat di situs</Button>}</div></div>
+      <dl className="mb-5 grid gap-4 rounded-[1.75rem] bg-deep-forest p-5 text-sm text-ivory sm:grid-cols-3">
+        <div><dt className="text-ivory/70">Laba kotor per unit</dt><dd className="mt-1 font-display text-xl font-semibold">{calc.grossProfit == null ? "–" : formatIDR(calc.grossProfit)}</dd></div>
+        <div><dt className="text-ivory/70">Markup (terhadap modal)</dt><dd className="mt-1 font-display text-xl font-semibold">{pct(calc.markupPct)}</dd></div>
+        <div><dt className="text-ivory/70">Margin (terhadap harga jual)</dt><dd className="mt-1 font-display text-xl font-semibold">{pct(calc.marginPct)}</dd></div>
       </dl>
+      <section className="mb-5 rounded-[1.75rem] bg-white/80 p-5 ring-1 ring-deep-forest/[0.07] sm:p-6">
+        <h2 className="text-2xl">Foto produk</h2>
+        {images.length === 0 ? (
+          <div className="mt-4 flex items-center gap-4"><Thumb seed={p.id} className="h-32 w-28 rounded-3xl" /><p className="max-w-[40ch] text-sm text-muted">Belum ada foto. Katalog memakai ilustrasi daun ini sampai kamu menambahkan foto.</p></div>
+        ) : (
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {images.map((img, n) => (
+              <li key={img.id}>
+                <div className="relative"><Thumb src={img.imageUrl} seed={img.id} className="aspect-[4/5] w-full rounded-3xl" sizes="(min-width: 1024px) 200px, 45vw" />{n === 0 && <span className="absolute left-2 top-2 rounded-full bg-deep-forest px-3 py-1 text-xs text-ivory">Utama</span>}</div>
+                <div className="mt-2 flex gap-2">
+                  {n > 0 && <form action={setPrimaryImage.bind(null, p.id, img.id)}><button aria-label="Jadikan foto utama" title="Jadikan foto utama" className="grid size-11 place-items-center rounded-full text-deep-forest ring-1 ring-inset ring-deep-forest/20 hover:bg-soft-sage"><Icon name="star" /></button></form>}
+                  <form action={deleteProductImage.bind(null, p.id, img.id)}><DeleteButton compact label="Hapus foto" title="Hapus foto ini?" description="Foto dihapus permanen." /></form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <ProductForm
         id={p.id}
         categories={cats}
@@ -39,20 +62,7 @@ export default async function EditProduk({ params }: { params: Promise<{ id: str
           stockQuantity: p.stockQuantity ?? "", availability: p.availability, status: p.status,
         }}
       />
-      {images.length > 0 && (
-        <section className="mt-10 max-w-3xl">
-          <h2 className="text-2xl">Hapus foto</h2>
-          <ul className="mt-3 space-y-2">
-            {images.map((img) => (
-              <li key={img.id} className="flex items-center justify-between min-h-11 rounded-full bg-white px-4 py-2 ring-1 ring-deep-forest/10 focus:outline-none focus:ring-2 focus:ring-sage text-sm">
-                <span className="truncate">{img.altText}</span>
-                <form action={deleteProductImage.bind(null, p.id, img.id)}><DeleteButton title="Hapus foto ini?" description="Foto dihapus permanen." /></form>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <section className="mt-10 max-w-3xl border-t border-line pt-6">
+      <section className="mt-8">
         <form action={deleteProduct.bind(null, p.id)}>
           <DeleteButton label="Hapus produk" title={`Hapus "${p.name}"?`} description="Produk dan fotonya dihapus permanen. Bila punya riwayat stok atau penjualan, produk diarsipkan. Untuk menyembunyikan saja, ubah status menjadi Diarsipkan." />
         </form>

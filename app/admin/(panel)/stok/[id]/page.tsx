@@ -1,3 +1,5 @@
+import { productThumbs } from "@/lib/queries/thumbs";
+import { Thumb } from "@/components/admin/Thumb";
 import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,11 +20,11 @@ export default async function StokDetail({ params }: { params: Promise<{ id: str
   if (!Number.isInteger(id)) notFound();
   const [p] = await db.select().from(products).where(eq(products.id, id));
   if (!p) notFound();
-  const [sups, moves] = await Promise.all([listSuppliers(), listMovements(eq(stockMovements.productId, id), 50)]);
+  const [sups, moves, thumbs] = await Promise.all([listSuppliers(), listMovements(eq(stockMovements.productId, id), 50), productThumbs([id])]);
   return (
     <>
       <nav aria-label="Breadcrumb" className="text-sm text-muted"><Link href="/admin/stok" className="underline">Stok</Link> / <Link href={`/admin/produk/${p.id}`} className="underline">Ubah produk</Link></nav>
-      <h1 className="mt-2">{p.name}</h1>
+      <div className="mt-3 flex items-center gap-4"><Thumb src={thumbs.get(id)} seed={id} className="h-20 w-16 rounded-3xl" /><h1>{p.name}</h1></div>
       <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <li><Stat dark label="Stok sekarang" value={p.stockQuantity ?? "–"} note={p.stockQuantity == null ? "Belum dilacak" : `Minimum ${p.minStock}`} /></li>
         <li><Stat label="Modal rata-rata" value={p.costPrice == null ? "–" : formatIDR(p.costPrice)} /></li>

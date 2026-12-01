@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/Field";
@@ -20,8 +21,8 @@ export function CaptionCard({ platform, text, name, phone, onChange }: { platfor
       <h3 className="flex items-baseline justify-between gap-3 text-xl">{p?.label ?? platform}<span className="font-sans text-xs font-normal tracking-normal text-muted">{final.length} karakter</span></h3>
       {onChange ? <textarea aria-label={`Caption ${p?.label}`} value={text} onChange={(e) => onChange(e.target.value)} rows={Math.min(12, Math.max(4, Math.ceil(text.length / 60) + text.split("\n").length))} className="mt-3 w-full rounded-2xl bg-ivory p-4 text-base leading-relaxed ring-1 ring-deep-forest/10 focus:outline-none focus:ring-2 focus:ring-sage" /> : <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{final}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button type="button" variant="secondary" onClick={copy}>{copied ? "Tersalin" : "Salin"}</Button>
-        {platform.startsWith("wa_") && <a href={`https://wa.me/${platform === "wa_chat" && phone ? phone.replace(/\D/g, "").replace(/^0/, "62") : ""}?text=${encodeURIComponent(final)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center rounded-full bg-soft-sage px-6 text-sm font-semibold text-deep-forest">Buka WhatsApp</a>}
+        <Button icon="copy" type="button" variant="secondary" onClick={copy}>{copied ? "Tersalin" : "Salin"}</Button>
+        {platform.startsWith("wa_") && <a href={`https://wa.me/${platform === "wa_chat" && phone ? phone.replace(/\D/g, "").replace(/^0/, "62") : ""}?text=${encodeURIComponent(final)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-soft-sage px-6 text-sm font-semibold text-deep-forest"><Icon name="chat" />Buka WhatsApp</a>}
       </div>
     </article>
   );
@@ -63,7 +64,7 @@ export function CaptionStudio({ products, lead, initial, status }: { products: {
         <Input label="Nama penerima (opsional)" hint="Disisipkan di perangkatmu, tidak dikirim ke AI" value={name} onChange={(e) => setName(e.target.value)} />
         <Textarea label="Catatan untuk AI (opsional)" hint="Mis. detail promo. Jangan tulis data pribadi pelanggan" rows={2} maxLength={300} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} />
         <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" className="size-5 accent-deep-forest" checked={f.emoji} onChange={(e) => setF({ ...f, emoji: e.target.checked })} />Pakai emoji secukupnya</label>
-        <Button type="submit" loading={pending} disabled={!f.platforms.length} className="w-full">{pending ? "Menulis" : "Buat caption"}</Button>
+        <Button icon="spark" type="submit" loading={pending} disabled={!f.platforms.length} className="w-full">{pending ? "Menulis" : "Buat caption"}</Button>
         <p className="text-xs text-muted" role="status">{!status.configured ? "API key AI belum diatur. Hasil memakai template." : `Kuota hari ini ${used} dari ${status.limit}.${wait > 0 ? ` Jeda AI ${wait} detik; caption yang pernah dibuat tetap bisa dibuka.` : ""}`}</p>
       </form>
       <div className="space-y-4" aria-live="polite">
@@ -72,8 +73,8 @@ export function CaptionStudio({ products, lead, initial, status }: { products: {
         {Object.entries(caps).map(([k, t]) => <CaptionCard key={k} platform={k} text={t} name={name} phone={lead?.phone} onChange={(v) => { setCaps({ ...caps, [k]: v }); setSaved(false); }} />)}
         {Object.keys(caps).length > 0 ? (
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="secondary" disabled={pending || wait > 0} onClick={() => run(true)}>{wait > 0 ? `Variasi lain (${wait})` : "Variasi lain"}</Button>
-            {res.id && !saved && <Button type="button" disabled={pending} onClick={() => start(async () => { await saveCaption(res.id!, caps); setSaved(true); })}>Simpan suntingan</Button>}
+            <Button icon="refresh" type="button" variant="secondary" disabled={pending || wait > 0} onClick={() => run(true)}>{wait > 0 ? `Variasi lain (${wait})` : "Variasi lain"}</Button>
+            {res.id && !saved && <Button icon="check" type="button" disabled={pending} onClick={() => start(async () => { await saveCaption(res.id!, caps); setSaved(true); })}>Simpan suntingan</Button>}
           </div>
         ) : <div className="grain rounded-[1.75rem] bg-deep-forest p-8 text-ivory"><h2 className="text-3xl text-ivory">Satu pesan, beda cara bicara</h2><p className="mt-3 max-w-[42ch] text-ivory/75">Pilih media dan tipe lead. Hasilnya muncul di sini, bisa disunting sebelum disalin.</p></div>}
       </div>

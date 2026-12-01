@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon, type IconName } from "./Icon";
 
 type Variant = "primary" | "secondary" | "ghost" | "light" | "blush" | "danger";
 
@@ -17,16 +18,18 @@ const variants: Record<Variant, string> = {
 type Props = {
   variant?: Variant;
   loading?: boolean;
+  icon?: IconName;
   href?: string;
   className?: string;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>;
 
-export function Button({ variant = "primary", loading, href, className = "", children, disabled, ...rest }: Props) {
+export function Button({ variant = "primary", loading, icon, href, className = "", children, disabled, ...rest }: Props) {
   const cls = `${base} ${variants[variant]} ${className}`;
-  if (href) return <Link href={href} className={cls}>{children}</Link>;
+  if (href) return <Link href={href} className={cls}>{icon && <Icon name={icon} />}{children}</Link>;
   return (
     <button className={cls} disabled={disabled || loading} aria-busy={loading || undefined} {...rest}>
       {loading && <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />}
+      {icon && !loading && <Icon name={icon} />}
       {children}
     </button>
   );

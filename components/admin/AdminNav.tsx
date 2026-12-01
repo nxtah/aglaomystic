@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -26,6 +27,7 @@ type Group = { title: string; items: [string, string][] };
 
 const create: [string, string][] = [
   ["/admin/penjualan/baru", "Penjualan"],
+  ["/admin/leads/baru", "Lead"],
   ["/admin/produk/baru", "Produk"],
   ["/admin/artikel/baru", "Artikel"],
   ["/admin/testimoni/baru", "Testimoni"],
@@ -89,7 +91,7 @@ export function AdminNav({ groups, email, logout, newLeads }: { groups: Group[];
           <p className="relative truncate text-sm text-ivory">{email}</p>
           <div className="relative mt-3 flex gap-2 text-xs">
             <Link href="/" target="_blank" className="inline-flex min-h-9 items-center rounded-full px-3 text-ivory ring-1 ring-ivory/20 hover:bg-ivory/10">Lihat situs</Link>
-            <form action={logout}><button className="inline-flex min-h-9 items-center rounded-full bg-ivory/10 px-3 text-ivory hover:bg-ivory/20">Keluar</button></form>
+            <form action={logout}><button className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-ivory/10 px-3 text-ivory hover:bg-ivory/20"><Icon name="exit" />Keluar</button></form>
           </div>
         </div>
       </div>

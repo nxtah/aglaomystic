@@ -20,7 +20,7 @@ export function CategoryForm({ id, initial }: { id: number | null; initial: Init
       <Select label="Status" name="status" defaultValue={initial.status}>
         <option value="draft">Draf</option><option value="published">Terbit</option><option value="archived">Diarsipkan</option>
       </Select>
-      <Button type="submit" loading={pending}>Simpan kategori</Button>
+      <Button icon="check" type="submit" loading={pending}>Simpan kategori</Button>
     </form>
   );
 }

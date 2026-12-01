@@ -1,5 +1,6 @@
 "use client";
 
+import { Thumb } from "@/components/admin/Thumb";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { FormStatus } from "@/components/admin/FormStatus";
 import { Button } from "@/components/ui/Button";
@@ -31,7 +32,7 @@ export function MovementForm({ productId, suppliers, supplierId }: { productId: 
         </div>
       )}
       <Input label={type === "adjustment" ? "Alasan koreksi" : "Catatan (opsional)"} name="note" required={type === "adjustment"} maxLength={300} />
-      <div className="flex flex-wrap items-center gap-3"><Button type="submit" loading={pending}>Catat mutasi</Button><FormStatus state={state} /></div>
+      <div className="flex flex-wrap items-center gap-3"><Button icon="plus" type="submit" loading={pending}>Catat mutasi</Button><FormStatus state={state} /></div>
     </form>
   );
 }
@@ -46,12 +47,12 @@ export function ConfigForm({ productId, suppliers, initial }: { productId: numbe
         <Input label="Lokasi / rak" name="stockLocation" defaultValue={initial.stockLocation} />
         <Select label="Supplier utama" name="supplierId" defaultValue={initial.supplierId ?? ""}><option value="">Tidak dipilih</option>{suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>
       </div>
-      <div className="flex flex-wrap items-center gap-3"><Button type="submit" variant="secondary" loading={pending}>Simpan pengaturan</Button><FormStatus state={state} /></div>
+      <div className="flex flex-wrap items-center gap-3"><Button icon="check" type="submit" variant="secondary" loading={pending}>Simpan pengaturan</Button><FormStatus state={state} /></div>
     </form>
   );
 }
 
-export function OpnameForm({ rows }: { rows: { id: number; name: string; sku: string | null; location: string | null; stock: number | null }[] }) {
+export function OpnameForm({ rows }: { rows: { id: number; name: string; sku: string | null; location: string | null; stock: number | null; image: string | null }[] }) {
   const [state, action, pending] = useActionState<StokState, FormData>(saveOpname, {});
   const [counts, setCounts] = useState<Record<number, string>>({});
   const [q, setQ] = useState("");
@@ -68,7 +69,7 @@ export function OpnameForm({ rows }: { rows: { id: number; name: string; sku: st
           const show = `${r.name} ${r.sku ?? ""} ${r.location ?? ""}`.toLowerCase().includes(q.toLowerCase());
           return (
             <li key={r.id} className={show ? "flex flex-wrap items-center gap-x-4 gap-y-2 py-3" : "hidden"}>
-              <div className="min-w-40 flex-1"><p className="font-semibold text-deep-forest">{r.name}</p><p className="text-xs text-muted">{[r.sku, r.location].filter(Boolean).join(", ") || "Tanpa SKU/lokasi"}</p></div>
+              <Thumb src={r.image} seed={r.id} /><div className="min-w-32 flex-1"><p className="font-semibold text-deep-forest">{r.name}</p><p className="text-xs text-muted">{[r.sku, r.location].filter(Boolean).join(", ") || "Tanpa SKU/lokasi"}</p></div>
               <p className="w-24 text-sm text-muted">Sistem: <b className="tabular-nums text-deep-forest">{r.stock ?? "–"}</b></p>
               <input type="hidden" name={`s_${r.id}`} value={r.stock ?? ""} />
               <input name={`c_${r.id}`} type="number" min={0} inputMode="numeric" aria-label={`Hasil hitung ${r.name}`} placeholder="Hitung" value={c} onChange={(e) => setCounts({ ...counts, [r.id]: e.target.value })} className="min-h-11 w-24 rounded-2xl bg-ivory px-3 text-base tabular-nums ring-1 ring-deep-forest/10 focus:outline-none focus:ring-2 focus:ring-sage" />
@@ -78,7 +79,7 @@ export function OpnameForm({ rows }: { rows: { id: number; name: string; sku: st
         })}
       </ul>
       <div className="mt-5 max-w-xl"><Input label="Catatan opname (opsional)" name="note" maxLength={300} /></div>
-      <div className="mt-4 flex flex-wrap items-center gap-3"><Button type="submit" loading={pending} disabled={filled === 0}>Simpan opname ({filled})</Button><FormStatus state={state} /></div>
+      <div className="mt-4 flex flex-wrap items-center gap-3"><Button icon="check" type="submit" loading={pending} disabled={filled === 0}>Simpan opname ({filled})</Button><FormStatus state={state} /></div>
     </form>
   );
 }
@@ -91,7 +92,7 @@ export function SupplierForm({ initial }: { initial?: { id: number; name: string
     <form ref={ref} action={action} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2"><Input label="Nama supplier" name="name" defaultValue={initial?.name} required /><Input label="Telepon / WhatsApp" name="phone" defaultValue={initial?.phone ?? ""} /></div>
       <Textarea label="Catatan" name="notes" rows={2} defaultValue={initial?.notes ?? ""} />
-      <div className="flex flex-wrap items-center gap-3"><Button type="submit" variant={initial ? "secondary" : "primary"} loading={pending}>{initial ? "Simpan" : "Tambah supplier"}</Button><FormStatus state={state} /></div>
+      <div className="flex flex-wrap items-center gap-3"><Button icon="check" type="submit" variant={initial ? "secondary" : "primary"} loading={pending}>{initial ? "Simpan" : "Tambah supplier"}</Button><FormStatus state={state} /></div>
     </form>
   );
 }

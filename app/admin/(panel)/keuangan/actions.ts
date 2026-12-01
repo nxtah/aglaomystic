@@ -13,17 +13,18 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal tidak valid");
 const errs = (e: z.ZodError) => ({ error: "Periksa isian.", fieldErrors: Object.fromEntries(e.issues.map((i) => [String(i.path[0]), i.message])) });
 
 const expenseSchema = z.object({ categoryId: z.coerce.number().int().positive("Pilih kategori"), description: z.string().trim().min(2, "Isi keterangan").max(300), amount, expenseDate: day, isFixedCost: z.preprocess((v) => v === "on", z.boolean()) });
-export async function addExpense(_: FinState, fd: FormData): Promise<FinState> {
+export async function addExpense(id: number | null, _: FinState, fd: FormData): Promise<FinState> {
   await requireAdmin();
   const p = expenseSchema.safeParse(Object.fromEntries(fd));
   if (!p.success) return errs(p.error);
-  await db.insert(expenses).values(p.data);
+  if (id) await db.update(expenses).set(p.data).where(eq(expenses.id, id));
+  else await db.insert(expenses).values(p.data);
   revalidatePath("/admin/keuangan");
-  return { ok: "Pengeluaran dicatat" };
+  return { ok: id ? "Perubahan disimpan" : "Pengeluaran dicatat" };
 }
 
 const incomeSchema = z.object({ description: z.string().trim().min(2, "Isi keterangan").max(300), source: z.string().trim().max(100).optional(), amount, incomeDate: day, inquiryId: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().int().positive().optional()) });
-export async function addIncome(_: FinState, fd: FormData): Promise<FinState> {
+export async function addIncome(id: number | null, _: FinState, fd: FormData): Promise<FinState> {
   await requireAdmin();
   const p = incomeSchema.safeParse(Object.fromEntries(fd));
   if (!p.success) return errs(p.error);
@@ -31,9 +32,11 @@ export async function addIncome(_: FinState, fd: FormData): Promise<FinState> {
     const [i] = await db.select({ id: inquiries.id }).from(inquiries).where(eq(inquiries.id, p.data.inquiryId));
     if (!i) return { fieldErrors: { inquiryId: "Lead tidak ditemukan" } };
   }
-  await db.insert(incomeEntries).values({ ...p.data, source: p.data.source || null });
+  const values = { ...p.data, inquiryId: p.data.inquiryId ?? null, source: p.data.source || null };
+  if (id) await db.update(incomeEntries).set(values).where(and(eq(incomeEntries.id, id), isNull(incomeEntries.saleId)));
+  else await db.insert(incomeEntries).values(values);
   revalidatePath("/admin/keuangan");
-  return { ok: "Pemasukan dicatat" };
+  return { ok: id ? "Perubahan disimpan" : "Pemasukan dicatat" };
 }
 
 export async function addExpenseCategory(_: FinState, fd: FormData): Promise<FinState> {

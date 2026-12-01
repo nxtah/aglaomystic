@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { asc, count, eq } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -75,7 +75,9 @@ export async function saveProduct(id: number | null, _: FormState, fd: FormData)
       // Stok awal hanya saat produk baru; setelah itu lewat menu Stok supaya ada jejaknya.
       if (d.stockQuantity != null) await moveStock(tx, { productId: pid, type: "opening", setTo: d.stockQuantity, unitCost: d.costPrice, adminId: admin.id });
     }
-    if (saved.length) await tx.insert(productImages).values(saved.map((url, i) => ({ productId: pid!, imageUrl: url, altText: d.newAlt || d.name, sortOrder: i })));
+    // Foto baru menyusul di belakang supaya foto utama tidak berubah sendiri.
+    const [{ n }] = await tx.select({ n: count() }).from(productImages).where(eq(productImages.productId, pid!));
+    if (saved.length) await tx.insert(productImages).values(saved.map((url, i) => ({ productId: pid!, imageUrl: url, altText: d.newAlt || d.name, sortOrder: n + i })));
     return pid!;
   });
 
@@ -108,4 +110,15 @@ export async function deleteProduct(id: number) {
   await Promise.all(imgs.map((i) => deleteImageFile(i.imageUrl)));
   updateTag("catalog");
   redirect("/admin/produk");
+}
+
+/** Pindahkan satu foto ke urutan pertama: itulah foto yang tampil di katalog. */
+export async function setPrimaryImage(productId: number, imageId: number) {
+  await requireAdmin();
+  const imgs = await db.select({ id: productImages.id }).from(productImages).where(eq(productImages.productId, productId)).orderBy(asc(productImages.sortOrder), asc(productImages.id));
+  const order = [imageId, ...imgs.map((i) => i.id).filter((i) => i !== imageId)];
+  if (!imgs.some((i) => i.id === imageId)) return;
+  await db.transaction(async (tx) => { for (const [n, i] of order.entries()) await tx.update(productImages).set({ sortOrder: n }).where(eq(productImages.id, i)); });
+  updateTag("catalog");
+  redirect(`/admin/produk/${productId}`);
 }

@@ -18,7 +18,7 @@ export function TestimonialForm({ id, initial: i }: { id: number | null; initial
         {fe.consentConfirmed && <p role="alert" className="mt-1 text-xs text-error">{fe.consentConfirmed}</p>}
       </div>
       <Select label="Status" name="status" defaultValue={i.status}><option value="pending">Menunggu</option><option value="published">Terbit</option><option value="hidden">Disembunyikan</option></Select>
-      <Button type="submit" loading={pending}>Simpan testimoni</Button>
+      <Button icon="check" type="submit" loading={pending}>Simpan testimoni</Button>
     </form>
   );
 }

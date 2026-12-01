@@ -1,3 +1,6 @@
+import { productThumbs } from "@/lib/queries/thumbs";
+import { Thumb } from "@/components/admin/Thumb";
+import { Icon } from "@/components/ui/Icon";
 import { and, asc, eq, ilike, ne, or, sql } from "drizzle-orm";
 import Link from "next/link";
 import { Pagination } from "@/components/admin/Pagination";
@@ -35,11 +38,12 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
     db.select({ total: sql<number>`count(*)`.mapWith(Number) }).from(products).where(where),
     db.select({ id: categories.id, name: categories.name }).from(categories).orderBy(asc(categories.name)),
   ]);
+  const thumbs = await productThumbs(rows.map((r) => r.p.id));
   const href = (p: number) => `/admin/stok?${new URLSearchParams(Object.entries({ ...sp, page: String(p) }).filter((e): e is [string, string] => !!e[1]))}`;
   const ctl = "min-h-11 rounded-full bg-white px-4 py-2 text-sm ring-1 ring-deep-forest/10 focus:outline-none focus:ring-2 focus:ring-sage";
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3"><h1>Stok tanaman</h1><div className="flex flex-wrap gap-2"><a href="/admin/export-stok" className="inline-flex min-h-12 items-center rounded-full px-5 text-sm font-semibold ring-1 ring-deep-forest/25 hover:bg-soft-sage">Ekspor CSV</a><Button href="/admin/penjualan/baru">Catat penjualan</Button></div></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h1>Stok tanaman</h1><div className="flex flex-wrap gap-2"><a href="/admin/export-stok" className="inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 ring-deep-forest/25 hover:bg-soft-sage"><Icon name="download" />Ekspor CSV</a><Button icon="plus" href="/admin/penjualan/baru">Catat penjualan</Button></div></div>
       <SubNav label="Stok" items={stokNav} />
       <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <li><Stat dark label="Total unit" value={sum.units} note={sum.kosong ? `${sum.kosong} produk belum dilacak` : "Semua produk dilacak"} /></li>
@@ -51,7 +55,7 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
         <input name="q" aria-label="Cari stok" defaultValue={q} placeholder="Nama, SKU, lokasi" className={ctl} />
         <select name="kondisi" aria-label="Kondisi stok" defaultValue={kondisi ?? ""} className={ctl}><option value="">Semua kondisi</option>{Object.entries(KONDISI).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select>
         <select name="kategori" aria-label="Kategori" defaultValue={cat ?? ""} className={ctl}><option value="">Semua kategori</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-        <Button type="submit" variant="secondary">Terapkan</Button>
+        <Button icon="filter" type="submit" variant="secondary">Terapkan</Button>
       </form>
       <div className="mt-5">
         {rows.length === 0 ? <EmptyState title="Tidak ada produk" description="Ubah filter atau tambahkan produk." /> : (
@@ -62,11 +66,11 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
                 const s = p.stockQuantity;
                 return (
                   <tr key={p.id} className="border-t border-line">
-                    <td className="p-3"><Link href={`/admin/stok/${p.id}`} className="font-semibold text-deep-forest hover:underline">{p.name}</Link><p className="text-xs text-muted">{[p.sku, category].filter(Boolean).join(", ")}</p></td>
+                    <td className="p-3"><div className="flex items-center gap-3"><Thumb src={thumbs.get(p.id)} seed={p.id} /><div><Link href={`/admin/stok/${p.id}`} className="font-semibold text-deep-forest hover:underline">{p.name}</Link><p className="text-xs text-muted">{[p.sku, category].filter(Boolean).join(", ")}</p></div></div></td>
                     <td className="p-3 text-right font-display text-xl font-semibold tabular-nums">{s ?? "–"}</td><td className="p-3 text-right tabular-nums text-muted">{p.minStock}</td>
                     <td className="p-3">{s == null ? <Badge tone="muted">Belum dilacak</Badge> : s === 0 ? <Badge tone="error">Habis</Badge> : s <= p.minStock ? <Badge tone="warning">Menipis</Badge> : <Badge tone="success">Aman</Badge>}</td>
                     <td className="p-3 text-muted">{p.stockLocation ?? "–"}</td><td className="p-3 text-muted">{supplier ?? "–"}</td>
-                    <td className="p-3 text-right"><Link href={`/admin/stok/${p.id}`} className="inline-flex min-h-10 items-center rounded-full bg-soft-sage px-4 font-semibold text-deep-forest">Kelola</Link></td>
+                    <td className="p-3 text-right"><Link href={`/admin/stok/${p.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-soft-sage px-4 font-semibold text-deep-forest"><Icon name="box" />Kelola</Link></td>
                   </tr>
                 );
               })}</tbody>

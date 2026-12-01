@@ -1,12 +1,14 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
+import { Thumb } from "@/components/admin/Thumb";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/Field";
 import { formatIDR } from "@/lib/format";
 import { createSale, type SaleState } from "./actions";
 
-type P = { id: number; name: string; price: number | null; stock: number | null };
+type P = { id: number; name: string; price: number | null; stock: number | null; image: string | null };
 type Row = { key: number; productId: string; quantity: string; unitPrice: string };
 
 export function SaleForm({ products, today, submissionKey, lead, productId, channels }: { products: P[]; today: string; submissionKey: string; lead?: { id: number; name: string; phone: string }; productId?: number; channels: [string, string][] }) {
@@ -30,8 +32,9 @@ export function SaleForm({ products, today, submissionKey, lead, productId, chan
             const p = products.find((x) => String(x.id) === r.productId);
             const short = p?.stock != null && Number(r.quantity) > p.stock;
             return (
-              <li key={r.key} className="grid grid-cols-2 gap-3 rounded-3xl bg-soft-sage/50 p-4 sm:grid-cols-[1fr_5.5rem_9rem]">
-                <div className="col-span-2 sm:col-span-1">
+              <li key={r.key} className="grid grid-cols-[auto_1fr] gap-3 rounded-3xl bg-soft-sage/50 p-4 sm:grid-cols-[auto_1fr_5.5rem_9rem]">
+                <Thumb src={p?.image} seed={p?.id ?? n} className={`h-16 w-14 self-end rounded-2xl ${p ? "" : "opacity-40"}`} />
+                <div className="min-w-0">
                   <Select label={`Produk ${n + 1}`} value={r.productId} onChange={(e) => set(r.key, { productId: e.target.value, unitPrice: String(products.find((x) => String(x.id) === e.target.value)?.price ?? "") })} required error={short ? `Stok tersisa ${p!.stock}` : undefined}>
                     <option value="">Pilih produk</option>
                     {products.map((x) => <option key={x.id} value={x.id} disabled={x.stock === 0 || rows.some((o) => o.key !== r.key && o.productId === String(x.id))}>{x.name} ({x.stock == null ? "stok tak dilacak" : `stok ${x.stock}`})</option>)}
@@ -39,12 +42,12 @@ export function SaleForm({ products, today, submissionKey, lead, productId, chan
                 </div>
                 <Input label="Jumlah" type="number" min={1} inputMode="numeric" value={r.quantity} onChange={(e) => set(r.key, { quantity: e.target.value })} required />
                 <Input label="Harga satuan" type="number" min={0} inputMode="numeric" value={r.unitPrice} onChange={(e) => set(r.key, { unitPrice: e.target.value })} required />
-                {rows.length > 1 && <button type="button" onClick={() => setRows(rows.filter((x) => x.key !== r.key))} className="col-span-full min-h-9 justify-self-start text-sm text-error underline">Hapus baris</button>}
+                {rows.length > 1 && <button type="button" onClick={() => setRows(rows.filter((x) => x.key !== r.key))} className="col-span-full inline-flex min-h-11 items-center gap-2 justify-self-start text-sm font-semibold text-error"><Icon name="trash" />Hapus baris</button>}
               </li>
             );
           })}
         </ul>
-        <Button type="button" variant="secondary" className="mt-4" onClick={() => setRows([...rows, { key: Math.max(...rows.map((r) => r.key)) + 1, productId: "", quantity: "1", unitPrice: "" }])}>Tambah produk</Button>
+        <Button icon="plus" type="button" variant="secondary" className="mt-4" onClick={() => setRows([...rows, { key: Math.max(...rows.map((r) => r.key)) + 1, productId: "", quantity: "1", unitPrice: "" }])}>Tambah produk</Button>
       </section>
       <div className="space-y-5">
         <section className="space-y-4 rounded-xl border border-line bg-white p-5">
@@ -59,7 +62,7 @@ export function SaleForm({ products, today, submissionKey, lead, productId, chan
           <p className="flex justify-between text-sm text-ivory/70"><span>Subtotal</span><span className="tabular-nums">{formatIDR(subtotal)}</span></p>
           <p className="mt-2 flex items-baseline justify-between"><span>Total</span><span className="font-display text-3xl font-semibold tabular-nums">{formatIDR(subtotal - (Number(discount) || 0))}</span></p>
           {state.error && <p role="alert" className="mt-4 rounded-2xl bg-blush-soft px-4 py-3 text-sm text-error">{state.error}</p>}
-          <Button type="submit" variant="blush" loading={pending} className="mt-5 w-full">Simpan penjualan</Button>
+          <Button icon="check" type="submit" variant="blush" loading={pending} className="mt-5 w-full">Simpan penjualan</Button>
           <p className="mt-3 text-xs text-ivory/60">Stok berkurang dan pemasukan tercatat otomatis.</p>
         </section>
       </div>

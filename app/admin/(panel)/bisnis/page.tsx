@@ -1,3 +1,5 @@
+import { productThumbs } from "@/lib/queries/thumbs";
+import { Thumb } from "@/components/admin/Thumb";
 import { and, gte, isNull, lte, min, ne, eq } from "drizzle-orm";
 import Link from "next/link";
 import { LineChart } from "@/components/admin/LineChart";
@@ -53,6 +55,7 @@ export default async function Bisnis({ searchParams }: { searchParams: Promise<{
     db.select({ wa: sales.whatsappNumber, on: sales.soldOn }).from(sales).where(and(isNull(sales.voidedAt), lte(sales.soldOn, end))),
   ]);
 
+  const thumbs = await productThumbs(prods.map((p) => p.id));
   // Diskon transaksi dibagi proporsional ke tiap produk.
   const subtotal = new Map<number, number>();
   for (const { s, i } of lines) subtotal.set(s.id, (subtotal.get(s.id) ?? 0) + i.quantity * i.unitPrice);
@@ -140,7 +143,7 @@ export default async function Bisnis({ searchParams }: { searchParams: Promise<{
           <div className="mt-4 overflow-x-auto rounded-xl border border-line bg-white"><table className="w-full min-w-[48rem] text-left text-sm">
             <thead><tr><th className="p-3">Produk</th><th className="p-3">Prioritas</th><th className="p-3 text-right">Stok</th><th className="p-3 text-right">Terjual 30/90 hari</th><th className="p-3 text-right">Saran beli</th><th className="p-3 text-right">Modal</th><th className="p-3">Keyakinan data</th></tr></thead>
             <tbody>{buy.map((a) => <tr key={a.id} className="border-t border-line">
-              <td className="p-3"><Link href={`/admin/stok/${a.id}`} className="font-semibold text-deep-forest hover:underline">{a.name}</Link><p className="text-xs text-muted">{a.reason}</p></td>
+              <td className="p-3"><div className="flex items-center gap-3"><Thumb src={thumbs.get(a.id)} seed={a.id} /><div><Link href={`/admin/stok/${a.id}`} className="font-semibold text-deep-forest hover:underline">{a.name}</Link><p className="text-xs text-muted">{a.reason}</p></div></div></td>
               <td className="p-3"><Badge tone={a.priority === "urgent" ? "error" : "warning"}>{a.priority === "urgent" ? "Segera" : "Rencanakan"}</Badge></td>
               <td className="p-3 text-right tabular-nums">{a.stock}</td><td className="p-3 text-right tabular-nums">{a.sold30} / {a.sold90}</td>
               <td className="p-3 text-right font-display text-xl font-semibold tabular-nums">{a.suggest}</td><td className="p-3 text-right tabular-nums">{a.estCost == null ? "–" : formatIDR(a.estCost)}</td>
@@ -148,11 +151,11 @@ export default async function Bisnis({ searchParams }: { searchParams: Promise<{
           </table></div>)}
       </section>
 
-      {cur.length === 0 ? <div className="mt-10"><EmptyState title="Belum ada penjualan di periode ini" description="Grafik dan peringkat muncul setelah ada transaksi." action={<Button href="/admin/penjualan/baru">Catat penjualan</Button>} /></div> : (
+      {cur.length === 0 ? <div className="mt-10"><EmptyState title="Belum ada penjualan di periode ini" description="Grafik dan peringkat muncul setelah ada transaksi." action={<Button icon="plus" href="/admin/penjualan/baru">Catat penjualan</Button>} /></div> : (
         <>
           <section className={`${box} mt-10`}><h2 className="text-2xl">Omzet harian (ribu rupiah)</h2><div className="mt-4"><LineChart title="Omzet harian" dates={dates} series={[{ label: "Omzet", values: dates.map((d) => Math.round((perDay.get(d) ?? 0) / 1000)), color: "var(--color-forest)" }]} /></div></section>
           <section className="mt-10"><h2 className="text-3xl">Produk terlaris</h2><p className="mt-1 text-sm text-muted">Kelas A menyumbang sekitar 80% omzet, B 15%, C sisanya.</p>
-            <div className="mt-4 overflow-x-auto rounded-xl border border-line bg-white"><table className="w-full text-left text-sm"><thead><tr><th className="p-3">Produk</th><th className="p-3">Kelas</th><th className="p-3 text-right">Unit</th><th className="p-3 text-right">Omzet</th></tr></thead><tbody>{top.slice(0, 15).map((t) => <tr key={t.id} className="border-t border-line"><td className="p-3 font-semibold">{t.name}</td><td className="p-3"><Badge tone={t.cls === "A" ? "success" : t.cls === "B" ? "neutral" : "muted"}>{t.cls}</Badge></td><td className="p-3 text-right tabular-nums">{t.units}</td><td className="p-3 text-right tabular-nums">{formatIDR(Math.round(t.revenue))}</td></tr>)}</tbody></table></div></section>
+            <div className="mt-4 overflow-x-auto rounded-xl border border-line bg-white"><table className="w-full text-left text-sm"><thead><tr><th className="p-3">Produk</th><th className="p-3">Kelas</th><th className="p-3 text-right">Unit</th><th className="p-3 text-right">Omzet</th></tr></thead><tbody>{top.slice(0, 15).map((t) => <tr key={t.id} className="border-t border-line"><td className="p-3 font-semibold"><span className="flex items-center gap-3"><Thumb src={thumbs.get(t.id)} seed={t.id} />{t.name}</span></td><td className="p-3"><Badge tone={t.cls === "A" ? "success" : t.cls === "B" ? "neutral" : "muted"}>{t.cls}</Badge></td><td className="p-3 text-right tabular-nums">{t.units}</td><td className="p-3 text-right tabular-nums">{formatIDR(Math.round(t.revenue))}</td></tr>)}</tbody></table></div></section>
           <div className="mt-10 grid gap-4 md:grid-cols-2">
             <section className={box}><h2 className="text-2xl">Kanal</h2><Bars rows={group((r) => CHANNEL_LABEL[r.s.channel])} fmt={formatIDR} /></section>
             <section className={box}><h2 className="text-2xl">Kategori</h2><Bars rows={group((r) => r.category)} fmt={formatIDR} /></section>
@@ -162,7 +165,7 @@ export default async function Bisnis({ searchParams }: { searchParams: Promise<{
         </>)}
 
       {slow.length > 0 && <section className="mt-10"><h2 className="text-3xl">Produk lambat</h2><p className="mt-1 text-sm text-muted">Ada stok, tidak terjual 90 hari. Modal tertahan {formatIDR(stuck)}.</p>
-        <ul className="mt-4 divide-y divide-deep-forest/10 rounded-[1.75rem] bg-white/80 px-5 ring-1 ring-deep-forest/[0.07]">{slow.slice(0, 10).map((a) => <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"><Link href={`/admin/stok/${a.id}`} className="font-semibold text-deep-forest hover:underline">{a.name}</Link><span className="text-muted">{a.stock} unit{a.cost != null && `, ${formatIDR(a.cost * a.stock!)}`}</span><Link href={`/admin/caption?produk=${a.id}&tujuan=promo`} className="inline-flex min-h-10 items-center rounded-full bg-soft-sage px-4 font-semibold text-deep-forest">Buat caption promo</Link></li>)}</ul></section>}
+        <ul className="mt-4 divide-y divide-deep-forest/10 rounded-[1.75rem] bg-white/80 px-5 ring-1 ring-deep-forest/[0.07]">{slow.slice(0, 10).map((a) => <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"><Link href={`/admin/stok/${a.id}`} className="flex items-center gap-3 font-semibold text-deep-forest hover:underline"><Thumb src={thumbs.get(a.id)} seed={a.id} />{a.name}</Link><span className="text-muted">{a.stock} unit{a.cost != null && `, ${formatIDR(a.cost * a.stock!)}`}</span><Link href={`/admin/caption?produk=${a.id}&tujuan=promo`} className="inline-flex min-h-10 items-center rounded-full bg-soft-sage px-4 font-semibold text-deep-forest">Buat caption promo</Link></li>)}</ul></section>}
     </>
   );
 }

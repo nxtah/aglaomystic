@@ -13,7 +13,7 @@ export function LeadForm({ id, status, notes }: { id: number; status: string; no
       <Select label="Status" name="status" defaultValue={status}>{Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
       <Textarea label="Catatan privat" name="adminNotes" defaultValue={notes} rows={5} />
       <div className="flex items-center gap-3">
-        <Button type="submit" loading={pending}>Simpan</Button>
+        <Button icon="check" type="submit" loading={pending}>Simpan</Button>
         {state.saved && <span role="status" className="text-sm text-success">Tersimpan</span>}
         {state.error && <span role="alert" className="text-sm text-error">{state.error}</span>}
       </div>

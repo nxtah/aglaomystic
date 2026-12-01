@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import { and, count, eq, gte, lt } from "drizzle-orm";
 import { MovementTable } from "@/components/admin/MovementTable";
 import { Pagination } from "@/components/admin/Pagination";
@@ -29,7 +30,7 @@ export default async function Riwayat({ searchParams }: { searchParams: Promise<
       <form className="mb-5 flex flex-wrap gap-2">
         <input type="date" name="dari" aria-label="Dari tanggal" defaultValue={start} className={ctl} /><input type="date" name="sampai" aria-label="Sampai tanggal" defaultValue={end} className={ctl} />
         <select name="jenis" aria-label="Jenis mutasi" defaultValue={type ?? ""} className={ctl}><option value="">Semua jenis</option>{Object.entries(MOVE_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-        <button className="min-h-11 rounded-full px-5 text-sm font-semibold ring-1 ring-deep-forest/25 hover:bg-soft-sage">Terapkan</button>
+        <button className="inline-flex items-center gap-2 min-h-11 rounded-full px-5 text-sm font-semibold ring-1 ring-deep-forest/25 hover:bg-soft-sage"><Icon name="filter" />Terapkan</button>
       </form>
       <MovementTable rows={rows} />
       <Pagination page={page} pages={Math.max(1, Math.ceil(n / SIZE))} href={(p) => `/admin/stok/riwayat?${new URLSearchParams({ dari: start, sampai: end, ...(type ? { jenis: type } : {}), page: String(p) })}`} />
