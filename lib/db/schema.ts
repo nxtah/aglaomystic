@@ -84,6 +84,7 @@ export const articles = pgTable("articles", {
   excerpt: text("excerpt"),
   content: text("content").notNull().default(""),
   coverImageUrl: text("cover_image_url"),
+  pdfFile: text("pdf_file"),
   status: publishStatus("status").notNull().default("draft"),
   publishedAt: timestamp("published_at", { withTimezone: true }),
   seoTitle: text("seo_title"),

@@ -30,7 +30,7 @@ export default async function EditArtikel({ params }: { params: Promise<{ id: st
       </div>
       <ArticleForm id={a.id} categories={cats} initial={{
         title: a.title, slug: a.slug, excerpt: a.excerpt ?? "", content: toArticleHtml(a.content), status: a.status, seoTitle: a.seoTitle ?? "", seoDescription: a.seoDescription ?? "",
-        categoryId: a.categoryId ?? "", layout: a.layout, isFeatured: a.isFeatured, sortOrder: a.sortOrder, publishedAt: toWibInput(a.publishedAt), coverImageUrl: a.coverImageUrl,
+         categoryId: a.categoryId ?? "", layout: a.layout, isFeatured: a.isFeatured, sortOrder: a.sortOrder, publishedAt: toWibInput(a.publishedAt), coverImageUrl: a.coverImageUrl, hasPdf: Boolean(a.pdfFile),
       }} />
     </>
   );

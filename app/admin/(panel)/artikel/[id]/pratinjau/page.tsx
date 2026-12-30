@@ -25,7 +25,7 @@ export default async function Pratinjau({ params }: { params: Promise<{ id: stri
       <div className="bg-ivory">
         <ArticleView preview related={[]} article={{
           slug: a.slug, title: a.title, excerpt: a.excerpt, content: a.content, publishedAt: a.publishedAt, seoTitle: a.seoTitle, seoDescription: a.seoDescription,
-          coverImageUrl: a.coverImageUrl, layout: a.layout, isFeatured: a.isFeatured, categorySlug: row.catSlug, categoryName: row.catName,
+          coverImageUrl: a.coverImageUrl, hasPdf: Boolean(a.pdfFile), layout: a.layout, isFeatured: a.isFeatured, categorySlug: row.catSlug, categoryName: row.catName,
         }} />
       </div>
     </div>

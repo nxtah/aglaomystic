@@ -43,7 +43,16 @@ export function ArticleView({ article: a, related, preview }: { article: A; rela
             <Image src={a.coverImageUrl} alt="" width={1600} height={900} sizes="(min-width: 1024px) 1024px, 100vw" priority className="relative aspect-[16/9] w-full rounded-[2rem] object-cover shadow-[0_30px_60px_-30px_rgb(14_42_32/.6)]" />
           </Container>
         )}
-        <Container className="py-12 sm:py-16"><ArticleContent content={a.content} layout={a.layout} /></Container>
+        <Container className="py-12 sm:py-16">
+          <ArticleContent content={a.content} layout={a.layout} />
+          {a.hasPdf && (
+            <div className="mx-auto mt-8 max-w-2xl rounded-[1.5rem] bg-soft-sage p-5 text-center">
+              {preview ? <p>PDF terlampir. Pengunjung bisa mengunduh setelah artikel terbit.</p> : (
+                <a href={`/artikel/${encodeURIComponent(a.slug)}/pdf`} className="inline-flex min-h-12 items-center rounded-full bg-deep-forest px-6 text-sm font-semibold text-ivory hover:bg-forest">Unduh PDF</a>
+              )}
+            </div>
+          )}
+        </Container>
       </article>
 
       <section className="mx-4 overflow-hidden rounded-[2.5rem] bg-soft-sage sm:mx-6">

@@ -9,7 +9,7 @@ import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { articleCategories, articles } from "@/lib/db/schema";
 import { sanitizeArticleHtml } from "@/lib/html";
-import { deleteImageFile, saveImage } from "@/lib/storage";
+import { deleteArticlePdf, deleteImageFile, saveArticlePdf, saveImage } from "@/lib/storage";
 
 const optInt = z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.number().int().positive().nullable());
 const schema = z.object({
@@ -24,6 +24,7 @@ const schema = z.object({
   sortOrder: z.coerce.number().int().min(0).max(9999).default(0),
   publishedAt: z.string().trim().refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v), "Tanggal tidak valid").optional(),
   removeCover: z.preprocess((v) => v === "on", z.boolean()),
+  removePdf: z.preprocess((v) => v === "on", z.boolean()),
   seoTitle: z.string().trim().max(120).optional(),
   seoDescription: z.string().trim().max(200).optional(),
 });
@@ -39,38 +40,59 @@ export async function saveArticle(id: number | null, _: FormState, fd: FormData)
   const [dupe] = await db.select({ id: articles.id }).from(articles).where(eq(articles.slug, slug));
   if (dupe && dupe.id !== id) return { fieldErrors: { slug: "Slug sudah dipakai" } };
   const content = sanitizeArticleHtml(d.content);
-  if (d.status === "published" && !content.replace(/<[^>]+>/g, "").trim()) return { fieldErrors: { content: "Isi artikel kosong" } };
-
-  const [existing] = id ? await db.select({ publishedAt: articles.publishedAt, cover: articles.coverImageUrl }).from(articles).where(eq(articles.id, id)) : [];
-  let coverImageUrl = existing?.cover ?? null;
-  const file = fd.get("cover");
-  if (file instanceof File && file.size > 0) {
-    const r = await saveImage(file, "articles");
-    if ("error" in r) return { fieldErrors: { cover: r.error } };
-    if (coverImageUrl) await deleteImageFile(coverImageUrl);
-    coverImageUrl = r.url;
-  } else if (d.removeCover && coverImageUrl) {
-    await deleteImageFile(coverImageUrl);
-    coverImageUrl = null;
-  }
+  const [existing] = id ? await db.select({ publishedAt: articles.publishedAt, cover: articles.coverImageUrl, pdf: articles.pdfFile }).from(articles).where(eq(articles.id, id)) : [];
+  if (id !== null && !existing) return { error: "Artikel tidak ditemukan." };
+  const pdf = fd.get("pdf");
+  const hasNewPdf = pdf instanceof File && pdf.name !== "";
+  if (d.status === "published" && !content.replace(/<[^>]+>/g, "").trim() && !hasNewPdf && (!existing?.pdf || d.removePdf))
+    return { fieldErrors: { content: "Isi artikel atau lampirkan PDF untuk menerbitkan." } };
 
   // Tanggal publikasi diinput dalam WIB. Kosong + terbit = sekarang.
   const chosen = d.publishedAt ? new Date(`${d.publishedAt}:00+07:00`) : null;
   const publishedAt = chosen ?? existing?.publishedAt ?? (d.status === "published" ? new Date() : null);
 
-  const values = {
-    title: d.title, slug, excerpt: d.excerpt || null, content, status: d.status, isSeed: false,
-    categoryId: d.categoryId, layout: d.layout, isFeatured: d.isFeatured, sortOrder: d.sortOrder,
-    coverImageUrl, publishedAt, seoTitle: d.seoTitle || null, seoDescription: d.seoDescription || null,
-  };
-  const savedId = await db.transaction(async (tx) => {
-    let aid = id;
-    if (aid) await tx.update(articles).set(values).where(eq(articles.id, aid));
-    else [{ id: aid }] = await tx.insert(articles).values(values).returning({ id: articles.id });
-    // Hanya satu artikel unggulan.
-    if (d.isFeatured) await tx.update(articles).set({ isFeatured: false }).where(and(eq(articles.isFeatured, true), ne(articles.id, aid!)));
-    return aid!;
-  });
+  let newCover: string | undefined;
+  let newPdf: string | undefined;
+  const cover = fd.get("cover");
+  let savedId: number;
+  try {
+    if (hasNewPdf) {
+      const r = await saveArticlePdf(pdf);
+      if ("error" in r) return { fieldErrors: { pdf: r.error } };
+      newPdf = r.filename;
+    }
+    if (cover instanceof File && cover.size > 0) {
+      const r = await saveImage(cover, "articles");
+      if ("error" in r) {
+        if (newPdf) await deleteArticlePdf(newPdf);
+        return { fieldErrors: { cover: r.error } };
+      }
+      newCover = r.url;
+    }
+    const values = {
+      title: d.title, slug, excerpt: d.excerpt || null, content, status: d.status, isSeed: false,
+      categoryId: d.categoryId, layout: d.layout, isFeatured: d.isFeatured, sortOrder: d.sortOrder,
+      ...(!id || newCover || d.removeCover ? { coverImageUrl: newCover ?? null } : {}),
+      ...(!id || newPdf || d.removePdf ? { pdfFile: newPdf ?? null } : {}),
+      publishedAt, seoTitle: d.seoTitle || null, seoDescription: d.seoDescription || null,
+    };
+    savedId = await db.transaction(async (tx) => {
+      const [saved] = id
+        ? await tx.update(articles).set(values).where(eq(articles.id, id)).returning({ id: articles.id })
+        : await tx.insert(articles).values(values).returning({ id: articles.id });
+      if (!saved) throw new Error("Artikel tidak ditemukan.");
+      // Hanya satu artikel unggulan.
+      if (d.isFeatured) await tx.update(articles).set({ isFeatured: false }).where(and(eq(articles.isFeatured, true), ne(articles.id, saved.id)));
+      return saved.id;
+    });
+  } catch (error) {
+    if (newPdf) await deleteArticlePdf(newPdf);
+    if (newCover) await deleteImageFile(newCover);
+    console.error("Gagal menyimpan artikel", error);
+    return { error: "Artikel gagal disimpan. Coba lagi." };
+  }
+  if (existing?.cover && (newCover || d.removeCover)) await deleteImageFile(existing.cover);
+  if (existing?.pdf && (newPdf || d.removePdf)) await deleteArticlePdf(existing.pdf);
   updateTag("articles");
   redirect(fd.get("_next") === "preview" ? `/admin/artikel/${savedId}/pratinjau` : "/admin/artikel");
 }
@@ -85,8 +107,9 @@ export async function uploadArticleImage(fd: FormData): Promise<{ url?: string; 
 
 export async function deleteArticle(id: number) {
   await requireAdmin();
-  const [a] = await db.delete(articles).where(eq(articles.id, id)).returning({ cover: articles.coverImageUrl });
+  const [a] = await db.delete(articles).where(eq(articles.id, id)).returning({ cover: articles.coverImageUrl, pdf: articles.pdfFile });
   if (a?.cover) await deleteImageFile(a.cover);
+  if (a?.pdf) await deleteArticlePdf(a.pdf);
   updateTag("articles");
   redirect("/admin/artikel");
 }

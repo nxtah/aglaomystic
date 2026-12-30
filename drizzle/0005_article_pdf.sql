@@ -1,0 +1,1 @@
+ALTER TABLE "articles" ADD COLUMN "pdf_file" text;

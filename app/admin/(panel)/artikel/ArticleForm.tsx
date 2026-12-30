@@ -9,6 +9,7 @@ import { saveArticle, uploadArticleImage, type FormState } from "./actions";
 export type ArticleInitial = {
   title: string; slug: string; excerpt: string; content: string; status: string; seoTitle: string; seoDescription: string;
   categoryId: number | ""; layout: string; isFeatured: boolean; sortOrder: number; publishedAt: string; coverImageUrl: string | null;
+  hasPdf?: boolean;
 };
 
 export function ArticleForm({ id, initial: i, categories }: { id: number | null; initial: ArticleInitial; categories: { id: number; name: string }[] }) {
@@ -56,6 +57,10 @@ export function ArticleForm({ id, initial: i, categories }: { id: number | null;
             </>
           )}
           <Input label={i.coverImageUrl ? "Ganti cover" : "Cover image"} name="cover" type="file" accept="image/jpeg,image/png,image/webp" hint="Rasio 16:9 disarankan. Maks 5 MB." error={fe.cover} />
+        </div>
+        <div className="space-y-3 rounded-xl border border-line bg-white p-5">
+          <Input label={i.hasPdf ? "Ganti PDF" : "Lampiran PDF"} name="pdf" type="file" accept=".pdf,application/pdf" hint="Opsional. Maks 5 MB. Tersedia untuk diunduh setelah artikel terbit." error={fe.pdf} />
+          {i.hasPdf && <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="removePdf" className="size-4" />Hapus PDF saat ini</label>}
         </div>
       </aside>
     </form>

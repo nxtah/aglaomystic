@@ -90,6 +90,7 @@ const articleCols = {
   slug: articles.slug, title: articles.title, excerpt: articles.excerpt, content: articles.content, publishedAt: articles.publishedAt,
   seoTitle: articles.seoTitle, seoDescription: articles.seoDescription, coverImageUrl: articles.coverImageUrl,
   layout: articles.layout, isFeatured: articles.isFeatured, categorySlug: articleCategories.slug, categoryName: articleCategories.name,
+  hasPdf: sql<boolean>`${articles.pdfFile} is not null`,
 };
 // Terbit dan tanggal publikasi sudah lewat (artikel terjadwal belum tampil). now() dihitung di DB.
 const articleVisible = and(eq(articles.status, "published"), sql`${articles.publishedAt} <= now()`);

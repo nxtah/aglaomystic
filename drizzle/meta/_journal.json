@@ -36,6 +36,13 @@
       "when": 1796129566545,
       "tag": "0004_stock_sales_ai",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798611971460,
+      "tag": "0005_article_pdf",
+      "breakpoints": true
     }
   ]
 }
